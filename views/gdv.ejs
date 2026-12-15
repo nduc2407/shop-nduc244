@@ -1,0 +1,76 @@
+<%- include('partials/head', { title }) %>
+
+<%- include('partials/hero') %>
+
+<nav class="ff-main-tabs" aria-label="Chuyên mục cửa hàng">
+  <a class="ff-tab" href="/"><%- include('partials/icon', { name: 'gamepad', size: 30 }) %><span>DANH MỤC ACC FF</span></a>
+  <a class="ff-tab active" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 30 }) %><span>GIAO DỊCH VIÊN (<%= gdvs.length %>)</span></a>
+</nav>
+
+<section class="ff-notice-card" style="margin-bottom:20px" aria-label="Cảnh báo chống giả mạo">
+  <div class="ff-notice-head">
+    <span class="sparkle s1"></span>
+    <span class="sparkle s2"></span>
+    <span class="sparkle s3"></span>
+    <%- include('partials/icon', { name: 'shield', size: 36 }) %>
+    <h2>DANH SÁCH GIAO DỊCH VIÊN & ADMIN CHÍNH THỨC</h2>
+  </div>
+  <div class="ff-notice-body">
+    <p>⚠️ Anh em lưu ý kiểm tra đúng SĐT / Zalo trước khi giao dịch để tránh kẻ gian mạo danh!</p>
+    <p>👑 Nạp tiền & cộng số dư trên web do duy nhất Chủ Shop (Zalo: <%= shop.zalo %>) trực tiếp kiểm duyệt.</p>
+  </div>
+</section>
+
+<% if (!gdvs.length) { %>
+  <div class="card empty">
+    <b>Chưa có Giao Dịch Viên nào trong danh sách</b>
+    <span class="muted">Chủ shop có thể thêm Giao Dịch Viên trong trang Quản trị.</span>
+  </div>
+<% } else { %>
+  <div class="gdv-grid">
+    <% gdvs.forEach(function (g, index) { %>
+      <article class="gdv-card <%= g.role === 'admin' ? 'is-owner' : '' %>">
+        <div class="gdv-top">
+          <div class="gdv-avatar">
+            <%- include('partials/icon', { name: g.role === 'admin' ? 'crown' : 'shield', size: 58 }) %>
+          </div>
+          <div class="gdv-meta">
+            <span class="gdv-role-pill <%= g.role === 'admin' ? 'owner' : 'staff' %>">
+              <%= g.role === 'admin' ? 'CHỦ SHOP · QUẢN TRỊ VIÊN' : 'GIAO DỊCH VIÊN #' + index %>
+            </span>
+            <h3><%= g.display_name || g.username %></h3>
+            <% if (g.badge) { %><div class="gdv-badge-line"><%= g.badge %></div><% } %>
+          </div>
+        </div>
+
+        <% if (g.note) { %>
+          <p class="gdv-note"><%= g.note %></p>
+        <% } %>
+
+        <div class="gdv-info-box">
+          <div><span>SĐT / Zalo:</span> <b><%= g.phone || 'Đang cập nhật' %></b></div>
+          <div><span>Acc đang bán:</span> <b><%= g.acc_available %></b> acc (Đã bán: <%= g.acc_sold %>)</div>
+        </div>
+
+        <div class="gdv-actions">
+          <% if (g.phone) { %>
+            <a class="gdv-btn zalo" href="https://zalo.me/<%= g.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">
+              💬 Zalo <%= g.phone %>
+            </a>
+          <% } %>
+          <% if (g.facebook) { %>
+            <a class="gdv-btn fb" href="<%= g.facebook %>" target="_blank" rel="noopener">
+              Facebook ↗
+            </a>
+          <% } %>
+        </div>
+
+        <a class="ff-red-btn" href="/?seller=<%= g.id %>#acc-list" style="margin-top:10px">
+          XEM <%= g.acc_available %> ACC CỦA <%= (g.display_name || g.username).toUpperCase() %> <span class="arr">→</span>
+        </a>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('partials/foot') %>

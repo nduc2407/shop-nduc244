@@ -1,0 +1,90 @@
+<%- include('../partials/head', { title }) %>
+<div style="padding:22px 0 46px">
+  <h1 style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <% if (user.avatar) { %><img src="<%= user.avatar %>" alt="" referrerpolicy="no-referrer" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--accent)"><% } %>
+    <span>Xin chào, <%= user.display_name || user.username %></span>
+    <% if (user.role === 'staff') { %><span class="pill approved"><i class="fa-solid fa-user-shield"></i> Staff GDV</span><% } %>
+  </h1>
+  <% if (user.email) { %><p class="muted" style="margin-top:-6px">Tài khoản Google: <b><%= user.email %></b></p><% } %>
+
+  <div class="stats">
+    <div class="stat"><small>Số dư hiện tại</small><b style="color:var(--accent)"><%= fmt(user.balance) %></b></div>
+    <div class="stat"><small>Lệnh nạp đang chờ duyệt</small><b><%= pending %></b></div>
+    <% if (user.role === 'staff') { %>
+      <div class="stat"><small>Acc bạn đã đăng</small><b><%= myAccounts.length %></b></div>
+    <% } %>
+  </div>
+
+  <p style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn" href="/me/deposit"><i class="fa-solid fa-wallet"></i> Nạp tiền</a>
+    <a class="btn ghost" href="/me/orders"><i class="fa-solid fa-bag-shopping"></i> Tất cả acc đã mua</a>
+    <% if (user.role === 'staff') { %>
+      <a class="btn ok" href="/staff/accounts/new"><i class="fa-solid fa-cloud-arrow-up"></i> + Up Acc Mới</a>
+      <a class="btn ghost" href="/staff/categories"><i class="fa-solid fa-folder-plus"></i> Danh mục của tôi</a>
+      <a class="btn ghost" href="/staff/profile"><i class="fa-solid fa-id-card"></i> Sửa hồ sơ GDV</a>
+    <% } %>
+  </p>
+
+  <% if (user.role === 'staff') { %>
+    <div class="card" style="margin-top:20px;border-left:5px solid #0284c7">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0"><i class="fa-solid fa-user-shield" style="color:#0284c7"></i> Acc bạn đã đăng lên shop (<%= myAccounts.length %>)</h2>
+        <a class="btn small ok" href="/staff/accounts/new"><i class="fa-solid fa-plus"></i> Up ảnh & đăng acc mới</a>
+      </div>
+      <% if (!myAccounts.length) { %>
+        <p class="muted" style="margin:0">Bạn chưa đăng acc nào. Bấm <b>+ Up ảnh & đăng acc mới</b> để tải ảnh Demo, ảnh Chi tiết và đăng bán ngay.</p>
+      <% } else { %>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>ID</th><th>Ảnh Demo</th><th>Tiêu đề</th><th>Chi tiết</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+          <tbody>
+          <% myAccounts.forEach(function (a) { %>
+            <tr>
+              <td>#<%= a.id %></td>
+              <td><% if (a.image) { %><img src="<%= imgUrl(a.image) %>" alt="" style="width:62px;aspect-ratio:16/10;object-fit:cover;border-radius:6px;display:block"><% } else { %>—<% } %></td>
+              <td><a href="/acc/<%= a.id %>"><b><%= a.title %></b></a><div class="muted" style="font-size:.78rem"><%= a.category || '—' %></div></td>
+              <td><b><%= a.detail_count || 0 %></b> ảnh</td>
+              <td><b><%= fmt(a.price) %></b></td>
+              <td><span class="pill <%= a.status %>"><%= a.status === 'sold' ? 'Đã bán' : 'Đang bán' %></span></td>
+              <td>
+                <div class="row-actions">
+                  <form method="post" action="/staff/accounts/<%= a.id %>/status" onsubmit="return confirm('<%= a.status === 'available' ? 'Đánh dấu ' + a.title + ' là ĐÃ BÁN?' : 'Mở bán lại ' + a.title + '?' %>')">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn small <%= a.status === 'available' ? 'ok' : 'ghost' %>">
+                      <i class="fa-solid <%= a.status === 'available' ? 'fa-check' : 'fa-rotate-left' %>"></i>
+                      <%= a.status === 'available' ? 'Đã bán' : 'Mở lại' %>
+                    </button>
+                  </form>
+                  <% if (a.status === 'available') { %>
+                    <a class="btn small ghost" href="/staff/accounts/<%= a.id %>/edit"><i class="fa-solid fa-pen"></i> Sửa</a>
+                    <form method="post" action="/staff/accounts/<%= a.id %>/delete" onsubmit="return confirm('Xoá acc <%= a.title %>?')">
+                      <input type="hidden" name="_csrf" value="<%= csrf %>">
+                      <button class="btn small danger"><i class="fa-solid fa-trash"></i> Xoá</button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table></div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Mua gần đây</h2>
+    <% if (!recent.length) { %>
+      <p class="muted">Bạn chưa mua acc nào. <a href="/">Xem cửa hàng</a></p>
+    <% } else { %>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Mã đơn</th><th>Acc</th><th>Giá</th><th>Thời gian</th><th></th></tr></thead>
+        <tbody>
+        <% recent.forEach(function (o) { %>
+          <tr><td>#<%= o.id %></td><td><%= o.title %></td><td><%= fmt(o.price) %></td><td><%= o.created_at %></td><td><a href="/me/orders/<%= o.id %>">Xem thông tin acc</a></td></tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

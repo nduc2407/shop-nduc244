@@ -1,0 +1,104 @@
+</main>
+<footer class="ff-footer">
+  <div class="wrap">
+    <div>
+      <b><%= shop.name %></b> · <%= shop.tagline %>
+    </div>
+    <div><%= shop.contact %></div>
+  </div>
+</footer>
+
+<!-- Nut noi 3D ben phai -->
+<button type="button" class="ff-float-gear i3d-btn" id="btn-float-gear" title="Đổi giao diện Sáng/Tối" aria-label="Cài đặt hiển thị">
+  <%- include('icon', { name: 'gear', size: 42 }) %>
+</button>
+
+<div class="ff-float-social">
+  <a class="float-btn i3d-btn" href="https://zalo.me/<%= shop.zalo.replace(/\D/g, '') %>" target="_blank" rel="noopener" title="Chat Zalo <%= shop.zalo %>" aria-label="Chat Zalo">
+    <%- include('icon', { name: 'zalo', size: 50 }) %>
+  </a>
+  <a class="float-btn i3d-btn" href="<%= shop.facebook %>" target="_blank" rel="noopener" title="Facebook Shop" aria-label="Facebook">
+    <%- include('icon', { name: 'facebook', size: 50 }) %>
+  </a>
+</div>
+
+<div class="ff-bottom-floats">
+  <div class="ff-online-pill" aria-live="polite" title="Số phiên truy cập thực tế trên hệ thống">
+    <span class="online-dot"></span>
+    <b id="ff-online-num"><%= typeof onlineCount !== 'undefined' ? onlineCount : 1 %></b>&nbsp;online
+  </div>
+  <button type="button" class="ff-scroll-top i3d-btn" id="btn-scroll-top" title="Lên đầu trang" aria-label="Lên đầu trang">
+    <%- include('icon', { name: 'up', size: 46 }) %>
+  </button>
+</div>
+
+<!-- Thanh cong cu duoi -->
+<nav class="ff-bottom-bar" aria-label="Thanh công cụ dưới">
+  <a class="bb-item" href="/me/deposit">
+    <%- include('icon', { name: 'wallet', size: 30 }) %>
+    <span>Số Dư: <b><%= user && (user.role === 'user' || user.role === 'staff') ? fmt(user.balance) : '0 đ' %></b></span>
+  </a>
+
+  <a class="bb-center" href="/" title="Trang chủ <%= shop.name %>">
+    <div class="bb-center-ring">
+      <% if (shop.banner) { %><img src="<%= shop.banner %>" alt="<%= shop.name %>"><% } else { %><%- include('logo', { variant: 'emblem' }) %><% } %>
+    </div>
+  </a>
+
+  <a class="bb-item" href="/gdv">
+    <%- include('icon', { name: 'shield', size: 30 }) %>
+    <span>GDV Admin</span>
+  </a>
+</nav>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btnDark = document.getElementById('btn-dark-toggle');
+    var btnGear = document.getElementById('btn-float-gear');
+    var btnPalette = document.getElementById('btn-palette-toggle');
+    var popPalette = document.getElementById('palette-pop');
+    var btnMenu = document.getElementById('btn-menu-toggle');
+    var drawer = document.getElementById('ff-drawer');
+    var btnTop = document.getElementById('btn-scroll-top');
+
+    function toggleDark() {
+      var isDark = root.classList.toggle('dark');
+      try { localStorage.setItem('ff_dark', isDark ? '1' : '0'); } catch (e) {}
+    }
+    if (btnDark) btnDark.addEventListener('click', toggleDark);
+    if (btnGear) btnGear.addEventListener('click', toggleDark);
+
+    if (btnPalette && popPalette) {
+      btnPalette.addEventListener('click', function (e) {
+        e.stopPropagation();
+        popPalette.hidden = !popPalette.hidden;
+      });
+      popPalette.querySelectorAll('.swatch').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          var c = sw.getAttribute('data-color');
+          root.setAttribute('data-accent', c);
+          try { localStorage.setItem('ff_accent', c); } catch (e) {}
+          popPalette.hidden = true;
+        });
+      });
+      document.addEventListener('click', function () { popPalette.hidden = true; });
+    }
+
+    if (btnMenu && drawer) {
+      btnMenu.addEventListener('click', function () {
+        var open = drawer.hidden;
+        drawer.hidden = !open;
+        btnMenu.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    if (btnTop) {
+      btnTop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  })();
+</script>
+</body>
+</html>

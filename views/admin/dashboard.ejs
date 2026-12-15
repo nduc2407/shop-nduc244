@@ -1,0 +1,70 @@
+<%- include('../partials/admin-head', { title }) %>
+<% if (isOwner) { %>
+  <h1>Tổng quan Chủ Shop</h1>
+  <div class="stats">
+    <div class="stat"><small>Acc đang bán (toàn shop)</small><b><%= stats.available %></b></div>
+    <div class="stat"><small>Acc đã bán</small><b><%= stats.sold %></b></div>
+    <div class="stat"><small>Thành viên</small><b><%= stats.users %></b></div>
+    <div class="stat"><small>Giao dịch viên phụ</small><b><%= stats.staff %></b><div><a href="/admin/staff">Quản lý GDV →</a></div></div>
+    <div class="stat"><small>Tổng doanh thu</small><b style="color:var(--accent)"><%= fmt(stats.revenue) %></b></div>
+    <div class="stat"><small>Lệnh nạp chờ duyệt</small><b><%= stats.pendingDeposits %></b>
+      <% if (stats.pendingDeposits) { %><div><a href="/admin/deposits">Xử lý ngay →</a></div><% } %>
+    </div>
+  </div>
+  <p style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn" href="/admin/accounts/new">+ Đăng acc mới</a>
+    <a class="btn ghost" href="/admin/staff">+ Thêm Giao dịch viên</a>
+    <a class="btn ghost" href="/admin/deposits">Duyệt nạp tiền</a>
+  </p>
+  <div class="card" style="margin-top:16px;border-left:5px solid <%= health.ok ? 'var(--ok)' : 'var(--err)' %>">
+    <h2 style="margin-bottom:6px"><%= health.ok ? '✅ Database đồng nhất' : '⚠️ Database có dữ liệu lệch' %></h2>
+    <div class="muted" style="font-size:.88rem;display:grid;gap:3px">
+      <span>Toàn vẹn SQLite: <b><%= health.integrity %></b> · Vi phạm khoá ngoại: <b><%= health.fkViolations %></b></span>
+      <span>Ảnh mồ côi: <b><%= health.orphanImages %></b> · Acc sai danh mục: <b><%= health.badCategory %></b> · Acc mất người đăng: <b><%= health.badCreator %></b></span>
+      <span>Acc đã bán thiếu đơn: <b><%= health.soldWithoutOrder %></b> · Acc đang bán nhưng có đơn: <b><%= health.availableWithOrder %></b> · Đơn mất acc: <b><%= health.ordersMissingAccount %></b> · Số dư âm: <b><%= health.negativeBalance %></b></span>
+    </div>
+  </div>
+<% } else { %>
+  <h1>Xin chào, <%= user.display_name || user.username %></h1>
+  <div class="card" style="margin-bottom:18px;border-left:5px solid #0284c7">
+    <b>Quyền hạn tài khoản Giao dịch viên:</b>
+    <span class="muted">Bạn được phép đăng acc mới, tạo danh mục mới và chỉ sửa/xoá các acc hoặc danh mục do chính bạn đăng lên. Các mục Duyệt nạp tiền và Cập nhật số dư do Chủ Shop quản lý riêng.</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Acc của bạn đang bán</small><b><%= stats.myAvailable %></b></div>
+    <div class="stat"><small>Acc của bạn đã bán</small><b><%= stats.mySold %></b></div>
+    <div class="stat"><small>Danh mục bạn đã tạo</small><b><%= stats.myCategories %></b></div>
+  </div>
+  <p><a class="btn" href="/admin/accounts/new">+ Đăng acc mới của bạn</a></p>
+<% } %>
+
+<div class="card" style="margin-top:20px">
+  <h2><%= isOwner ? 'Đơn hàng gần đây (toàn shop)' : 'Acc của bạn vừa bán gần đây' %></h2>
+  <% if (!orders.length) { %><p class="muted">Chưa có đơn nào.</p><% } else { %>
+    <div class="tbl-wrap"><table>
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Khách mua</th>
+          <th>Acc</th>
+          <% if (isOwner) { %><th>Người đăng</th><% } %>
+          <th>Giá</th>
+          <th>Thời gian</th>
+        </tr>
+      </thead>
+      <tbody>
+      <% orders.forEach(function (o) { %>
+        <tr>
+          <td>#<%= o.id %></td>
+          <td><%= o.username %></td>
+          <td><%= o.title %></td>
+          <% if (isOwner) { %><td><%= o.seller_name %></td><% } %>
+          <td><%= fmt(o.price) %></td>
+          <td><%= o.created_at %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

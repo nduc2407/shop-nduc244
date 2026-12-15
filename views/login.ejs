@@ -1,0 +1,9 @@
+<%- include('partials/head', { title }) %>
+<div class="card narrow">
+  <div class="auth-logo"><%- include('partials/logo', { variant: 'compact' }) %></div>
+  <h1 class="auth-title">Đăng nhập bằng Google</h1>
+  <p class="muted auth-sub">Đăng nhập 1 chạm bằng tài khoản Google để nạp tiền, mua acc và quản lý đơn hàng. Nếu bạn được Chủ Shop cấp quyền <b>Staff</b>, các chức năng đăng & quản lý acc sẽ tự động hiện ngay trên giao diện.</p>
+
+  <%- include('partials/google-btn', { gText: 'signin_with' }) %>
+</div>
+<%- include('partials/foot') %>

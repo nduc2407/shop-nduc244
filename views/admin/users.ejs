@@ -1,0 +1,64 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1>Thành viên Google, Số dư & Cấp quyền Staff</h1>
+<div class="card">
+  <% if (!users.length) { %><p class="muted">Chưa có thành viên nào đăng nhập Google.</p><% } else { %>
+  <div class="tbl-wrap"><table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tài khoản Google</th>
+        <th>Quyền</th>
+        <th>Số dư</th>
+        <th>Điều chỉnh số dư</th>
+        <th>Cấp quyền Staff</th>
+        <th>Khoá</th>
+      </tr>
+    </thead>
+    <tbody>
+    <% users.forEach(function (u) { %>
+      <tr>
+        <td>#<%= u.id %></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <% if (u.avatar) { %><img src="<%= u.avatar %>" alt="" referrerpolicy="no-referrer" style="width:30px;height:30px;border-radius:50%;object-fit:cover"><% } %>
+            <div>
+              <b><%= u.display_name || u.username %></b>
+              <% if (u.banned) { %><span class="pill rejected">Đã khoá</span><% } %>
+              <div class="muted" style="font-size:.8rem"><%= u.email || ('@' + u.username) %></div>
+            </div>
+          </div>
+        </td>
+        <td>
+          <span class="pill <%= u.role === 'staff' ? 'approved' : 'pending' %>">
+            <%= u.role === 'staff' ? '🛡️ Staff GDV' : 'Khách hàng' %>
+          </span>
+        </td>
+        <td><b><%= fmt(u.balance) %></b></td>
+        <td>
+          <form method="post" action="/admin/users/<%= u.id %>/balance" style="display:flex;gap:6px">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <input type="number" name="delta" step="1000" placeholder="+50000 / -20000" style="width:140px" required>
+            <button class="btn small ghost">Áp dụng</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="/admin/users/<%= u.id %>/role">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn small <%= u.role === 'staff' ? 'ghost' : 'ok' %>">
+              <%= u.role === 'staff' ? 'Hạ về Khách' : '🛡️ Cấp Staff' %>
+            </button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="/admin/users/<%= u.id %>/ban">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn small <%= u.banned ? 'ok' : 'danger' %>"><%= u.banned ? 'Mở khoá' : 'Khoá' %></button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

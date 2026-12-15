@@ -1,0 +1,11 @@
+node_modules/
+data.db
+data.db-shm
+data.db-wal
+.datakey
+.session-secret
+.serveo_key
+.serveo_key.pub
+cloudflared.exe
+uploads/*
+!uploads/.gitkeep

@@ -1,0 +1,31 @@
+<%#
+  Font Awesome 6 Free Icons (https://fontawesome.com/icons/) — sach, sac net, khong hop nhua loe loet.
+  Dung: include('partials/icon', { name: 'wallet', size: 22 })
+%><%
+var _sz = (typeof size !== 'undefined' && size) ? Number(size) : 20;
+var _cls = (typeof cls !== 'undefined' && cls) ? ' ' + cls : '';
+var MAP = {
+  moon:     { fa: 'fa-regular fa-moon',             mode: 'btn-soft' },
+  palette:  { fa: 'fa-solid fa-palette',            mode: 'btn-soft-round' },
+  menu:     { fa: 'fa-solid fa-bars-staggered',     mode: 'btn-red' },
+  bell:     { fa: 'fa-solid fa-bell',               mode: 'plain', color: '#fde047' },
+  wallet:   { fa: 'fa-solid fa-wallet',             mode: 'plain', color: '#2563eb' },
+  shield:   { fa: 'fa-solid fa-user-shield',        mode: 'plain', color: '#0284c7' },
+  crown:    { fa: 'fa-solid fa-crown',              mode: 'badge-gold' },
+  gear:     { fa: 'fa-solid fa-gear',               mode: 'float-dark' },
+  up:       { fa: 'fa-solid fa-arrow-up',           mode: 'float-red' },
+  zalo:     { fa: 'fa-solid fa-comment-dots',       mode: 'float-zalo', label: 'Zalo' },
+  facebook: { fa: 'fa-brands fa-facebook-f',        mode: 'float-fb' },
+  home:     { fa: 'fa-solid fa-house',              mode: 'plain', color: '#dc2626' },
+  card:     { fa: 'fa-solid fa-credit-card',        mode: 'plain', color: '#16a34a' },
+  gift:     { fa: 'fa-solid fa-gift',               mode: 'plain', color: '#e11d48' },
+  user:     { fa: 'fa-solid fa-circle-user',        mode: 'plain', color: '#7c3aed' },
+  chat:     { fa: 'fa-solid fa-comments',           mode: 'plain', color: '#0068ff' },
+  logout:   { fa: 'fa-solid fa-right-from-bracket', mode: 'plain', color: '#64748b' },
+  gamepad:  { fa: 'fa-solid fa-gamepad',            mode: 'plain', color: 'currentColor' },
+  fire:     { fa: 'fa-solid fa-fire-flame-curved',  mode: 'plain', color: '#ef4444' },
+  search:   { fa: 'fa-solid fa-magnifying-glass',   mode: 'plain', color: '#64748b' },
+  bag:      { fa: 'fa-solid fa-bag-shopping',       mode: 'plain', color: '#2563eb' }
+};
+var ic = MAP[name] || MAP.home;
+%><% if (ic.mode === 'plain') { %><i class="<%= ic.fa %> fa-ico<%= _cls %>" style="font-size:<%= Math.round(_sz * 0.68) %>px;color:<%= ic.color %>" aria-hidden="true"></i><% } else { %><span class="fa-box fa-box-<%= ic.mode %><%= _cls %>" style="--sz:<%= _sz %>px" aria-hidden="true"><% if (ic.label) { %><span class="fa-zalo-tag"><%= ic.label %></span><% } else { %><i class="<%= ic.fa %>"></i><% } %></span><% } %>

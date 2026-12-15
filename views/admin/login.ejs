@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title><%= title %> · <%= shop.name %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css?v=20261216">
+</head>
+<body style="background:var(--ink)">
+<div class="card narrow">
+  <div class="brandmark"><i></i><%= shop.name %> <span class="admin-badge">Chủ Shop</span></div>
+  <h1>Đăng nhập Chủ Shop</h1>
+  <p class="muted">Khu vực quản trị dành riêng cho Chủ Shop.</p>
+  <% if (flash) { %><div class="flash <%= flash.type %>" style="margin:0 0 16px"><%= flash.msg %></div><% } %>
+
+  <% if (shop.googleClientId) { %>
+    <div class="g-wrap" style="margin-bottom:6px">
+      <div id="g_id_onload"
+        data-client_id="<%= shop.googleClientId %>"
+        data-callback="onAdminGoogleCredential"
+        data-auto_prompt="false"
+        data-ux_mode="popup"
+        data-itp_support="true"></div>
+      <div class="g_id_signin"
+        data-type="standard"
+        data-shape="pill"
+        data-theme="filled_blue"
+        data-text="signin_with"
+        data-size="large"
+        data-locale="vi"
+        data-logo_alignment="left"
+        data-width="300"></div>
+      <div class="g-status" id="g-admin-status" role="status"></div>
+    </div>
+    <script>
+      window.onAdminGoogleCredential = function (resp) {
+        var st = document.getElementById('g-admin-status');
+        st.classList.remove('err');
+        st.textContent = 'Đang xác thực Gmail Chủ Shop...';
+        fetch('/admin/auth/google', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+          body: new URLSearchParams({ credential: resp.credential, _csrf: '<%= csrf %>' })
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ok) { window.location.href = d.redirect || '/admin'; return; }
+            st.textContent = d.error || 'Đăng nhập Google thất bại.';
+            st.classList.add('err');
+          })
+          .catch(function () {
+            st.textContent = 'Không kết nối được máy chủ, vui lòng thử lại.';
+            st.classList.add('err');
+          });
+      };
+    </script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <div class="auth-or"><span>hoặc tài khoản mật khẩu</span></div>
+  <% } %>
+
+  <form method="post" action="/admin/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label><span>Tài khoản quản trị</span><input name="username" required autocomplete="username" autofocus></label>
+    <label><span>Mật khẩu</span><input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn block">Đăng nhập</button>
+  </form>
+  <p class="hint" style="margin-top:14px"><a href="/">← Về trang cửa hàng</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Doi shopnduc244.com thanh ten mien that cua ban.
+# Caddy tu dong cap & gia han chung chi SSL HTTPS (o khoa xanh) mien phi.
+
+shopnduc244.com, www.shopnduc244.com {
+    encode gzip zstd
+    reverse_proxy 127.0.0.1:3000
+}

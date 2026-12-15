@@ -1,0 +1,83 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1>Danh mục & Ảnh Bìa Free Fire</h1>
+
+<div class="card" style="max-width:860px;margin-bottom:22px">
+  <h2>Thêm nhóm danh mục mới</h2>
+  <form method="post" action="/admin/categories" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="form-grid">
+      <label><span>Tên danh mục</span>
+        <input name="name" required maxlength="50" placeholder="VD: ACC Dưới 2m, Acc Random FF...">
+      </label>
+      <label><span>Thứ tự hiển thị (số nhỏ đứng trước)</span>
+        <input type="number" name="sort_order" value="<%= categories.length + 1 %>">
+      </label>
+      <label><span>Chọn ảnh mẫu Free Fire có sẵn</span>
+        <select name="preset_image">
+          <% presets.forEach(function (p) { %>
+            <option value="<%= p.url %>"><%= p.label %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label><span>Hoặc tải ảnh bìa riêng (tùy chọn)</span>
+        <input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif">
+      </label>
+    </div>
+    <button class="btn">+ Thêm danh mục</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:960px">
+  <h2>Danh sách nhóm đang hiển thị (<%= categories.length %>)</h2>
+  <% if (!categories.length) { %>
+    <p class="muted">Chưa có danh mục nào.</p>
+  <% } else { %>
+    <div style="display:grid;gap:16px">
+      <% categories.forEach(function (c) { %>
+        <div class="admin-cat-row">
+          <img src="<%= imgUrl(c.image, '/static/images/cat-duoi-2m.jpg') %>" alt="<%= c.name %>" style="width:100%;aspect-ratio:16/9.5;object-fit:cover;border-radius:9px">
+          <div>
+            <div style="margin-bottom:8px;font-size:.84rem" class="muted">
+              Người tạo: <b><%= c.creator_role === 'admin' ? '👑 ' : '🛡️ ' %><%= c.creator_name %></b> · Đang có <b><%= c.n %></b> acc
+            </div>
+            <% if (c.canManage) { %>
+              <form method="post" action="/admin/categories/<%= c.id %>/update" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <div class="form-grid">
+                  <label><span>Tên nhóm</span>
+                    <input name="name" required maxlength="50" value="<%= c.name %>">
+                  </label>
+                  <label><span>Thứ tự</span>
+                    <input type="number" name="sort_order" value="<%= c.sort_order %>">
+                  </label>
+                  <label><span>Đổi sang ảnh FF có sẵn</span>
+                    <select name="preset_image">
+                      <option value="">— Giữ ảnh hiện tại —</option>
+                      <% presets.forEach(function (p) { %>
+                        <option value="<%= p.url %>" <%= c.image === p.url ? 'selected' : '' %>><%= p.label %></option>
+                      <% }) %>
+                    </select>
+                  </label>
+                  <label><span>Hoặc tải ảnh bìa mới</span>
+                    <input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif">
+                  </label>
+                </div>
+                <div class="row-actions">
+                  <button class="btn small">Lưu cập nhật</button>
+                </div>
+              </form>
+              <form method="post" action="/admin/categories/<%= c.id %>/delete" onsubmit="return confirm('Xoá danh mục <%= c.name %>?')" style="margin-top:8px">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="btn small danger">Xoá danh mục</button>
+              </form>
+            <% } else { %>
+              <div><b style="font-size:1.05rem"><%= c.name %></b></div>
+              <div class="muted" style="font-size:.85rem;margin-top:4px">🔒 Danh mục do <%= c.creator_name %> tạo — bạn có thể đăng acc vào nhóm này nhưng không thể sửa hoặc xoá.</div>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

@@ -1,0 +1,224 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1><%= acc ? 'Sửa ' + acc.title : 'Đăng acc mới' %></h1>
+
+<div class="admin-split">
+  <div class="card">
+    <form id="acc-upload-form" method="post" action="<%= acc ? '/admin/accounts/' + acc.id : '/admin/accounts' %>" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="form-grid">
+        <label><span>Danh mục nhóm giá *</span>
+          <select id="f-cat" name="category_id">
+            <option value="">— Chọn danh mục nhóm giá —</option>
+            <% categories.forEach(function (c) { %>
+              <option value="<%= c.id %>" <%= (acc && acc.category_id === c.id) || (!acc && typeof defaultCat !== 'undefined' && defaultCat === c.id) ? 'selected' : '' %>><%= c.name %></option>
+            <% }) %>
+          </select>
+          <div class="hint">Chưa có danh mục? <a href="/admin/categories">Tạo ở đây</a></div>
+        </label>
+
+        <label><span>Giá bán (VNĐ) *</span>
+          <input id="f-price" type="number" name="price" min="0" step="1" required value="<%= acc ? acc.price : '' %>" placeholder="VD: 2500000">
+        </label>
+
+        <label class="full"><span>Tiêu đề hiển thị (Mã số acc tự sinh) *</span>
+          <input id="f-title" name="title" required maxlength="120" value="<%= acc ? acc.title : nextCode %>" placeholder="VD: MS001">
+          <div class="hint">Tự điền sẵn mã số <b><%= nextCode %></b> khi chọn danh mục nhóm giá.</div>
+        </label>
+
+        <div class="full" style="margin-bottom:16px;padding:15px;border:2px solid var(--accent);border-radius:14px;background:var(--surface-2)">
+          <div style="font-weight:800;font-size:.98rem;color:var(--accent);margin-bottom:4px">
+            <i class="fa-solid fa-image"></i> 1. Ảnh Demo (Hiển thị chính ngoài trang danh sách) <%= acc ? '' : '*' %>
+          </div>
+          <% if (acc && acc.image) { %>
+            <img src="<%= imgUrl(acc.image) %>" alt="Ảnh Demo" style="max-width:200px;aspect-ratio:16/10;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:block;margin-bottom:8px">
+          <% } %>
+          <input type="file" id="demo-input" name="demo_image" accept="image/*" <%= acc ? '' : 'required' %>>
+        </div>
+
+        <div class="full" style="margin-bottom:16px;padding:15px;border:1.5px solid var(--line);border-radius:14px">
+          <div style="font-weight:800;font-size:.98rem;margin-bottom:4px">
+            <i class="fa-solid fa-images"></i> 2. Ảnh Chi Tiết Acc (Hiển thị khi bấm vào "Xem chi tiết")
+          </div>
+          <div class="hint" style="margin-top:0;margin-bottom:10px">Chọn nhiều ảnh tủ đồ, súng Evo, skin... (tự nén nhẹ để tải cực nhanh).</div>
+          <% if (detailImages && detailImages.length) { %>
+            <div class="img-manage" style="margin-bottom:12px">
+              <% detailImages.forEach(function (im, idx) { %>
+                <label class="img-tile">
+                  <img src="<%= imgUrl(im.filename) %>" alt="Chi tiết <%= idx + 1 %>">
+                  <span><input type="checkbox" name="remove_img" value="<%= im.id %>"> Xoá #<%= idx + 1 %></span>
+                </label>
+              <% }) %>
+            </div>
+          <% } %>
+          <input type="file" id="detail-input" name="detail_images" accept="image/*" multiple>
+          <div id="detail-preview" class="img-manage" style="margin-top:10px"></div>
+        </div>
+
+        <label class="full"><span>Mô tả chi tiết (không bắt buộc)</span>
+          <textarea name="description" placeholder="Súng Evo, thẻ vô cực, liên kết trắng thông tin..."><%= acc ? acc.description : '' %></textarea>
+        </label>
+      </div>
+
+      <div class="row-actions" style="align-items:center">
+        <button id="submit-btn" type="submit" class="btn"><i class="fa-solid fa-cloud-arrow-up"></i> <%= acc ? 'Lưu cập nhật' : 'Đăng acc lên shop ngay' %></button>
+        <a class="btn ghost" href="/admin/accounts">Huỷ</a>
+        <span id="upload-status" style="font-size:.88rem;font-weight:600;color:var(--accent)"></span>
+      </div>
+    </form>
+  </div>
+
+  <aside class="admin-split-side">
+    <div style="font-weight:800;font-size:.88rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">
+      <i class="fa-solid fa-eye"></i> Xem trước thẻ acc ngoài shop
+    </div>
+    <article class="ff-acc-card">
+      <div class="ff-acc-thumb">
+        <img id="pv-demo" src="<%= acc && acc.image ? imgUrl(acc.image) : '/static/images/cat-2m-5m.jpg' %>" alt="Xem trước ảnh Demo">
+        <span class="ff-acc-id" id="pv-code"><%= acc ? acc.title : nextCode %></span>
+        <span class="ff-acc-rarity" id="pv-det-badge"><%= detailImages && detailImages.length ? detailImages.length + ' ảnh chi tiết' : 'Ảnh Demo' %></span>
+      </div>
+      <div class="ff-acc-body">
+        <div class="ff-acc-cat" id="pv-cat">Acc Free Fire</div>
+        <h3 class="ff-acc-title" id="pv-title"><%= acc ? acc.title : nextCode %></h3>
+        <div class="ff-acc-price">Giá: <b id="pv-price"><%= acc ? fmt(acc.price) : '0 đ' %></b></div>
+        <span class="ff-red-btn">XEM CHI TIẾT <span class="arr">→</span></span>
+      </div>
+    </article>
+  </aside>
+</div>
+
+<script>
+  (function () {
+    var CAT_CODES = <%- JSON.stringify(typeof catCodes !== 'undefined' ? catCodes : { '': nextCode }) %>;
+    var IS_EDIT = <%= acc ? 'true' : 'false' %>;
+    var DEFAULT_MS = '<%= nextCode %>';
+    var form = document.getElementById('acc-upload-form');
+    var btn = document.getElementById('submit-btn');
+    var statusEl = document.getElementById('upload-status');
+    var fTitle = document.getElementById('f-title'), fPrice = document.getElementById('f-price'), fCat = document.getElementById('f-cat');
+    var demoIn = document.getElementById('demo-input'), detIn = document.getElementById('detail-input'), detBox = document.getElementById('detail-preview');
+    var pvTitle = document.getElementById('pv-title'), pvCode = document.getElementById('pv-code'), pvPrice = document.getElementById('pv-price'), pvCat = document.getElementById('pv-cat');
+    var pvDemo = document.getElementById('pv-demo'), pvBadge = document.getElementById('pv-det-badge');
+
+    function codeForCurrentCat() {
+      return CAT_CODES[fCat.value || ''] || DEFAULT_MS;
+    }
+    function sync() {
+      var t = (fTitle.value || '').trim() || codeForCurrentCat();
+      pvTitle.textContent = t;
+      pvCode.textContent = t.split(' ')[0];
+      var n = parseInt(fPrice.value, 10);
+      pvPrice.textContent = (isNaN(n) ? 0 : n).toLocaleString('vi-VN') + ' đ';
+      var opt = fCat.options[fCat.selectedIndex];
+      pvCat.textContent = (opt && opt.value) ? opt.text : 'Acc Free Fire';
+    }
+    function applyCatCode() {
+      if (!IS_EDIT) {
+        var cur = fTitle.value.trim();
+        if (!cur || /^MS\d+$/i.test(cur)) fTitle.value = codeForCurrentCat();
+      }
+      sync();
+    }
+    fCat.addEventListener('change', applyCatCode);
+    fCat.addEventListener('click', applyCatCode);
+    fTitle.addEventListener('input', sync); fPrice.addEventListener('input', sync); sync();
+
+    if (demoIn) demoIn.addEventListener('change', function () { var f = demoIn.files && demoIn.files[0]; if (f) pvDemo.src = URL.createObjectURL(f); });
+    if (detIn && detBox) detIn.addEventListener('change', function () {
+      detBox.innerHTML = '';
+      var files = detIn.files || [];
+      pvBadge.textContent = files.length ? (files.length + ' ảnh chi tiết') : 'Ảnh Demo';
+      Array.prototype.forEach.call(files, function (f, i) {
+        var d = document.createElement('div'); d.className = 'img-tile';
+        var im = document.createElement('img'); im.src = URL.createObjectURL(f);
+        var c = document.createElement('div'); c.className = 'muted'; c.textContent = 'Chi tiết #' + (i + 1);
+        d.appendChild(im); d.appendChild(c); detBox.appendChild(d);
+      });
+    });
+
+    function compressFile(file) {
+      return new Promise(function (resolve) {
+        if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/gif') return resolve(file);
+        var img = new Image();
+        var url = URL.createObjectURL(file);
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          var maxDim = 2200;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          canvas.toBlob(function (blob) {
+            if (!blob) return resolve(file);
+            var name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+            resolve(new File([blob], name, { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.82);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+        img.src = url;
+      });
+    }
+
+    var submitting = false;
+    var CSRF_TOKEN = '<%= csrf %>';
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (submitting) return;
+      submitting = true;
+      btn.disabled = true;
+      statusEl.style.color = 'var(--accent)';
+      statusEl.textContent = '⏳ Bước 1: Đang lưu thông tin & Ảnh Demo...';
+      try {
+        var fd = new FormData();
+        Array.prototype.forEach.call(form.elements, function (el) {
+          if (!el.name || el.type === 'file') return;
+          if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
+          fd.append(el.name, el.value);
+        });
+        if (demoIn && demoIn.files && demoIn.files[0]) fd.append('demo_image', await compressFile(demoIn.files[0]));
+        var res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: fd,
+          credentials: 'same-origin'
+        });
+        var data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        var accId = data.id;
+
+        var detailList = (detIn && detIn.files) ? Array.prototype.slice.call(detIn.files) : [];
+        for (var i = 0; i < detailList.length; i++) {
+          statusEl.textContent = '🚀 Đang tải ảnh chi tiết ' + (i + 1) + '/' + detailList.length + '...';
+          var compressed = await compressFile(detailList[i]);
+          var uploaded = false;
+          for (var attempt = 0; attempt < 2 && !uploaded; attempt++) {
+            var dfd = new FormData();
+            dfd.append('_csrf', CSRF_TOKEN);
+            dfd.append('detail_image', compressed);
+            var dr = await fetch('/admin/accounts/' + accId + '/detail-image', {
+              method: 'POST',
+              headers: { Accept: 'application/json' },
+              body: dfd,
+              credentials: 'same-origin'
+            });
+            var dd = await dr.json();
+            if (dr.ok && dd.ok) uploaded = true;
+          }
+        }
+        statusEl.style.color = 'var(--ok)';
+        statusEl.textContent = '✅ Đăng acc ' + (data.title || DEFAULT_MS) + ' thành công!';
+        window.location.href = '/admin/accounts';
+      } catch (err) {
+        submitting = false;
+        btn.disabled = false;
+        statusEl.style.color = 'var(--err)';
+        statusEl.textContent = '❌ ' + (err.message || 'Tải lên bị gián đoạn, vui lòng bấm thử lại!');
+      }
+    });
+  })();
+</script>
+<%- include('../partials/admin-foot') %>

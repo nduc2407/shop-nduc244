@@ -1,0 +1,40 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1>Duyệt nạp tiền</h1>
+<p class="muted">Đối chiếu số tiền và nội dung chuyển khoản (dạng <b>NAP + ID thành viên</b>) với sao kê ngân hàng trước khi duyệt.</p>
+<div class="admin-tabs">
+  <a class="btn small <%= status === 'pending' ? '' : 'ghost' %>" href="/admin/deposits">Chờ duyệt</a>
+  <a class="btn small <%= status === 'approved' ? '' : 'ghost' %>" href="/admin/deposits?status=approved">Đã duyệt</a>
+  <a class="btn small <%= status === 'rejected' ? '' : 'ghost' %>" href="/admin/deposits?status=rejected">Từ chối</a>
+</div>
+<div class="card">
+  <% if (!deposits.length) { %><p class="muted">Không có lệnh nạp nào.</p><% } else { %>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>ID</th><th>Thành viên</th><th>Mã NAP</th><th>Số tiền</th><th>Ghi chú</th><th>Gửi lúc</th><th></th></tr></thead>
+    <tbody>
+    <% deposits.forEach(function (d) { %>
+      <tr>
+        <td>#<%= d.id %></td>
+        <td><%= d.username %></td>
+        <td>NAP<%= d.user_id %></td>
+        <td><b><%= fmt(d.amount) %></b></td>
+        <td><%= d.note || '—' %></td>
+        <td><%= d.created_at %></td>
+        <td>
+          <% if (d.status === 'pending') { %>
+          <div class="row-actions">
+            <form method="post" action="/admin/deposits/<%= d.id %>/approve" onsubmit="return confirm('Cộng <%= fmt(d.amount) %> cho <%= d.username %>?')">
+              <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn small ok">Duyệt</button>
+            </form>
+            <form method="post" action="/admin/deposits/<%= d.id %>/reject">
+              <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn small danger">Từ chối</button>
+            </form>
+          </div>
+          <% } else { %><span class="muted"><%= d.handled_at %></span><% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

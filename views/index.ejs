@@ -1,0 +1,233 @@
+<%- include('partials/head', { title }) %>
+
+<% if (!activeCat && !activeSeller && !q) { %>
+  <!-- Khung Banner Logo Shop Vien Gradient -->
+  <%- include('partials/hero') %>
+
+  <!-- Khung Thong Bao Do -->
+  <section class="ff-notice-card" aria-label="Thông báo cửa hàng">
+    <div class="ff-notice-head">
+      <span class="sparkle s1"></span>
+      <span class="sparkle s2"></span>
+      <span class="sparkle s3"></span>
+      <span class="sparkle s4"></span>
+      <%- include('partials/icon', { name: 'bell', size: 36 }) %>
+      <h2>THÔNG BÁO</h2>
+    </div>
+    <div class="ff-notice-body">
+      <% shop.notices.forEach(function (line) { %>
+        <p><%= line %></p>
+      <% }) %>
+      <a class="ff-deposit-cta" href="/me/deposit">
+        <span class="sparkle s1"></span>
+        <span class="sparkle s2"></span>
+        <span class="sparkle s3"></span>
+        <span>👉 NẠP TIỀN NGAY 👈</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Thanh Chuyen Tab: Danh Muc Acc vs Danh Sach Giao Dich Vien Admin -->
+  <nav class="ff-main-tabs" aria-label="Chuyên mục cửa hàng">
+    <a class="ff-tab active" href="/#danh-muc"><%- include('partials/icon', { name: 'gamepad', size: 30 }) %><span>DANH MỤC ACC FF</span></a>
+    <a class="ff-tab" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 30 }) %><span>GIAO DỊCH VIÊN (<%= stats.gdvCount %>)</span></a>
+  </nav>
+
+  <% if (user && user.role === 'staff') { %>
+    <section class="card" style="margin-bottom:14px;border-left:5px solid #0284c7;padding:14px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <span class="pill approved"><i class="fa-solid fa-user-shield"></i> CHỨC NĂNG STAFF</span>
+          <b style="margin-left:6px">Xin chào <%= user.display_name || user.username %></b>
+        </div>
+        <div class="row-actions">
+          <a class="btn small" href="/staff/accounts/new"><i class="fa-solid fa-plus"></i> Đăng acc</a>
+          <a class="btn small ghost" href="/staff/accounts"><i class="fa-solid fa-box"></i> Acc của tôi</a>
+          <a class="btn small ghost" href="/staff/categories"><i class="fa-solid fa-folder-plus"></i> Danh mục</a>
+          <a class="btn small ghost" href="/staff/profile"><i class="fa-solid fa-id-card"></i> Hồ sơ GDV</a>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- Thanh gach do ngan cach -->
+  <div class="ff-divider"></div>
+
+  <!-- O tim nhom danh muc -->
+  <section class="ff-cat-section" id="danh-muc">
+    <form class="ff-pill-search" method="get" action="/#acc-list" id="cat-search-form">
+      <%- include('partials/icon', { name: 'search', size: 30 }) %>
+      <input
+        type="search"
+        id="cat-filter-input"
+        name="q"
+        value="<%= q %>"
+        placeholder="Tìm nhóm trong <%= shop.groupTitle %>..."
+        autocomplete="off"
+        aria-label="Tìm nhóm trong <%= shop.groupTitle %>"
+      >
+    </form>
+
+    <% if (!categories.length) { %>
+      <div class="card empty">
+        <b>Chưa có danh mục Free Fire</b>
+        <span class="muted">Admin hãy vào mục Danh mục để thêm nhóm acc.</span>
+      </div>
+    <% } else { %>
+      <div class="ff-cat-grid" id="ff-cat-grid">
+        <% categories.forEach(function (c) { %>
+          <article class="ff-cat-card" data-name="<%= c.name.toLowerCase() %>">
+            <a class="ff-cat-thumb" href="/?cat=<%= c.id %>#acc-list">
+              <img loading="lazy" src="<%= c.bannerUrl %>" alt="<%= c.name %>">
+            </a>
+            <div class="ff-cat-body">
+              <h3><a href="/?cat=<%= c.id %>#acc-list"><%= c.name %></a></h3>
+              <div class="ff-cat-stock">Còn <b><%= c.n %></b></div>
+              <a class="ff-red-btn" href="/?cat=<%= c.id %>#acc-list">
+                XEM TẤT CẢ <span class="arr">→</span>
+              </a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+      <div class="card empty" id="cat-filter-empty" hidden>
+        <b>Không tìm thấy nhóm phù hợp</b>
+        <span class="muted">Nhấn Enter để tìm trực tiếp trong toàn bộ danh sách acc đang bán.</span>
+      </div>
+    <% } %>
+  </section>
+<% } else { %>
+  <!-- Che do xem chi tiet 1 Danh muc, 1 Giao Dich Vien hoac Tim kiem -->
+  <section class="ff-cat-banner-head">
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">
+      <a class="ff-back-link" href="/" style="margin:0">← Quay lại tất cả danh mục</a>
+      <a class="ff-back-link" href="/gdv" style="margin:0">🛡️ Xem danh sách Giao Dịch Viên</a>
+    </div>
+    <div class="ff-active-head">
+      <% if (activeCat) { %>
+        <img class="ff-active-thumb" src="<%= activeCat.bannerUrl %>" alt="<%= activeCat.name %>">
+        <div>
+          <span class="ff-group-tag"><%= shop.groupTitle %></span>
+          <h1><%= activeCat.name %></h1>
+          <p class="muted" style="margin:0">Hiện còn <b style="color:var(--accent)"><%= activeCat.n %></b> tài khoản trong database sẵn sàng giao ngay</p>
+          <% if (user && (user.role === 'staff' || user.role === 'admin')) { %>
+            <div style="margin-top:10px">
+              <a class="btn small ok" href="<%= user.role === 'admin' ? '/admin/accounts/new' : ('/staff/accounts/new?cat=' + activeCat.id) %>">
+                <i class="fa-solid fa-cloud-arrow-up"></i> + Up acc vào <%= activeCat.name %>
+              </a>
+            </div>
+          <% } %>
+        </div>
+      <% } else if (activeSeller) { %>
+        <div>
+          <span class="ff-group-tag"><%= activeSeller.role === 'admin' ? '👑 CHỦ SHOP' : '🛡️ GIAO DỊCH VIÊN' %></span>
+          <h1>Acc đăng bởi <%= activeSeller.display_name || activeSeller.username %></h1>
+          <p class="muted" style="margin:0">
+            Hiện có <b style="color:var(--accent)"><%= total %></b> tài khoản đang mở bán
+            <% if (activeSeller.phone) { %> · Zalo: <b><%= activeSeller.phone %></b><% } %>
+          </p>
+        </div>
+      <% } else { %>
+        <div>
+          <span class="ff-group-tag">TÌM KIẾM TÀI KHOẢN</span>
+          <h1>Kết quả cho “<%= q %>”</h1>
+          <p class="muted" style="margin:0">Tìm thấy <b style="color:var(--accent)"><%= total %></b> acc phù hợp</p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+
+<% if (activeCat || activeSeller || q || total > 0) { %>
+<!-- Danh sach Acc Free Fire -->
+<section class="listing" id="acc-list">
+  <div class="ff-list-header">
+    <div class="ff-section-title">
+      <%- include('partials/icon', { name: 'fire', size: 32 }) %>
+      <h2>
+        <%= activeCat
+          ? 'DANH SÁCH ' + activeCat.name.toUpperCase()
+          : activeSeller
+          ? 'ACC CỦA ' + (activeSeller.display_name || activeSeller.username).toUpperCase()
+          : q
+          ? 'KẾT QUẢ TÌM KIẾM'
+          : 'ACC FREE FIRE MỚI CẬP NHẬT' %>
+        <small>(<%= total %>)</small>
+      </h2>
+    </div>
+
+    <div class="ff-filter-controls">
+      <form class="ff-mini-search" method="get" action="/#acc-list">
+        <% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>"><% } %>
+        <% if (seller) { %><input type="hidden" name="seller" value="<%= seller %>"><% } %>
+        <input type="search" name="q" value="<%= q %>" placeholder="Tìm mã acc, súng Evo, đồ cổ..." aria-label="Tìm acc">
+        <button class="btn small" type="submit">Tìm</button>
+      </form>
+
+      <form method="get" action="/#acc-list">
+        <% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>"><% } %>
+        <% if (seller) { %><input type="hidden" name="seller" value="<%= seller %>"><% } %>
+        <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+        <select name="sort" onchange="this.form.submit()" aria-label="Sắp xếp theo giá">
+          <option value="new" <%= sort === 'new' ? 'selected' : '' %>>Mới đăng nhất</option>
+          <option value="cheap" <%= sort === 'cheap' ? 'selected' : '' %>>Giá thấp → cao</option>
+          <option value="pricey" <%= sort === 'pricey' ? 'selected' : '' %>>Giá cao → thấp</option>
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <div class="chips">
+    <a class="chip <%= !cat && !seller ? 'active' : '' %>" href="/?sort=<%= sort %>#acc-list">Tất cả (<%= stats.available %>)</a>
+    <% categories.forEach(function (c) { %>
+      <a class="chip <%= cat === c.id ? 'active' : '' %>" href="/?cat=<%= c.id %>&sort=<%= sort %>#acc-list"><%= c.name %> <small><%= c.n %></small></a>
+    <% }) %>
+  </div>
+
+  <% if (!accounts.length) { %>
+    <div class="card empty">
+      <b>Danh mục này hiện đang hết acc</b>
+      <span class="muted">Shop đang cập nhật thêm nick Free Fire mới. Bạn vui lòng xem nhóm khác hoặc liên hệ Zalo <%= shop.zalo %> nhé!</span>
+      <% if (cat || seller || q) { %>
+        <div style="margin-top:14px"><a class="btn" href="/">Xem tất cả danh mục</a></div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="ff-acc-grid">
+      <% accounts.forEach(function (a) { %><%- include('partials/card', { a }) %><% }) %>
+    </div>
+
+    <% if (pages > 1) { %>
+      <nav class="pager" aria-label="Phân trang">
+        <% for (let p = 1; p <= pages; p++) { %>
+          <% if (p === page) { %><span aria-current="page"><%= p %></span><% } else { %>
+            <a href="/?page=<%= p %>&sort=<%= sort %><%= cat ? '&cat=' + cat : '' %><%= seller ? '&seller=' + seller : '' %><%= q ? '&q=' + encodeURIComponent(q) : '' %>#acc-list"><%= p %></a>
+          <% } %>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</section>
+<% } %>
+
+<script>
+  (function () {
+    var input = document.getElementById('cat-filter-input');
+    var grid = document.getElementById('ff-cat-grid');
+    var empty = document.getElementById('cat-filter-empty');
+    if (!input || !grid) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.ff-cat-card'));
+    input.addEventListener('input', function () {
+      var kw = input.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function (c) {
+        var match = !kw || (c.getAttribute('data-name') || '').indexOf(kw) !== -1;
+        c.hidden = !match;
+        if (match) shown++;
+      });
+      if (empty) empty.hidden = shown > 0;
+    });
+  })();
+</script>
+
+<%- include('partials/foot') %>

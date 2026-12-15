@@ -1,0 +1,74 @@
+<%- include('../partials/head', { title }) %>
+
+<div class="card" style="margin-bottom:16px;border-left:5px solid #0284c7">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div>
+      <span class="pill approved"><i class="fa-solid fa-user-shield"></i> KHU VỰC STAFF / GIAO DỊCH VIÊN</span>
+      <h1 style="margin:6px 0 2px">Quản lý Acc của <%= user.display_name || user.username %></h1>
+      <div class="muted" style="font-size:.88rem">Bạn được phép đăng acc mới, và sửa/xoá đúng các acc do chính bạn đăng lên.</div>
+    </div>
+    <a class="btn" href="/staff/accounts/new"><i class="fa-solid fa-plus"></i> Đăng acc mới</a>
+  </div>
+  <div class="admin-tabs" style="margin-top:14px;margin-bottom:0">
+    <a class="btn small" href="/staff/accounts"><i class="fa-solid fa-box"></i> Acc của tôi (<%= counts.available %>)</a>
+    <a class="btn small ghost" href="/staff/accounts/new"><i class="fa-solid fa-cloud-arrow-up"></i> + Đăng acc mới</a>
+    <a class="btn small ghost" href="/staff/categories"><i class="fa-solid fa-folder-plus"></i> Danh mục của tôi</a>
+    <a class="btn small ghost" href="/staff/profile"><i class="fa-solid fa-id-card"></i> Hồ sơ GDV</a>
+  </div>
+</div>
+
+<div class="admin-tabs">
+  <a class="btn small <%= status === 'available' ? '' : 'ghost' %>" href="/staff/accounts?status=available">Đang bán (<%= counts.available %>)</a>
+  <a class="btn small <%= status === 'sold' ? '' : 'ghost' %>" href="/staff/accounts?status=sold">Đã bán (<%= counts.sold %>)</a>
+</div>
+
+<div class="card">
+  <% if (!accounts.length) { %>
+    <p class="muted" style="margin:0">Bạn chưa có acc nào ở mục này. <a href="/staff/accounts/new"><b>+ Đăng acc ngay</b></a></p>
+  <% } else { %>
+    <div class="tbl-wrap"><table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Ảnh Demo</th>
+          <th>Tiêu đề</th>
+          <th>Ảnh chi tiết</th>
+          <th>Danh mục</th>
+          <th>Giá</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% accounts.forEach(function (a) { %>
+          <tr>
+            <td>#<%= a.id %></td>
+            <td><% if (a.image) { %><img src="<%= imgUrl(a.image) %>" alt="" style="width:66px;aspect-ratio:16/10;object-fit:cover;border-radius:6px;display:block"><% } else { %>—<% } %></td>
+            <td><a href="/acc/<%= a.id %>"><b><%= a.title %></b></a></td>
+            <td><b><%= a.detail_count || 0 %></b> ảnh</td>
+            <td><%= a.category || '—' %></td>
+            <td><b><%= fmt(a.price) %></b></td>
+            <td>
+              <div class="row-actions">
+                <form method="post" action="/staff/accounts/<%= a.id %>/status" onsubmit="return confirm('<%= a.status === 'available' ? 'Đánh dấu ' + a.title + ' là ĐÃ BÁN?' : 'Mở bán lại ' + a.title + '?' %>')">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn small <%= a.status === 'available' ? 'ok' : 'ghost' %>">
+                    <i class="fa-solid <%= a.status === 'available' ? 'fa-check' : 'fa-rotate-left' %>"></i>
+                    <%= a.status === 'available' ? 'Đã bán' : 'Mở bán lại' %>
+                  </button>
+                </form>
+                <% if (a.status === 'available') { %>
+                  <a class="btn small ghost" href="/staff/accounts/<%= a.id %>/edit">Sửa</a>
+                  <form method="post" action="/staff/accounts/<%= a.id %>/delete" onsubmit="return confirm('Xoá acc <%= a.title %>?')">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn small danger">Xoá</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

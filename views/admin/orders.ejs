@@ -1,0 +1,22 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1>Đơn hàng toàn shop</h1>
+<div class="card">
+  <% if (!orders.length) { %><p class="muted">Chưa có đơn nào.</p><% } else { %>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Mã</th><th>Khách mua</th><th>Acc</th><th>Người đăng acc</th><th>Giá</th><th>Thời gian</th></tr></thead>
+    <tbody>
+    <% orders.forEach(function (o) { %>
+      <tr>
+        <td>#<%= o.id %></td>
+        <td><%= o.username %></td>
+        <td><%= o.title %></td>
+        <td><%= o.seller_name %></td>
+        <td><%= fmt(o.price) %></td>
+        <td><%= o.created_at %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

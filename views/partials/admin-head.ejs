@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title><%= title %> · Quản trị <%= shop.name %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Oswald:wght@600;700&family=Rubik+Bubbles&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/static/style.css?v=20261216">
+</head>
+<body class="admin-body">
+<header class="topbar">
+  <div class="wrap" style="max-width:none">
+    <a class="logo" href="/admin">
+      <i></i><%= shop.name %>
+      <span class="admin-badge" style="background:<%= isOwner ? '#d97706' : '#0284c7' %>">
+        <%= isOwner ? '👑 Chủ Shop' : '🛡️ Giao dịch viên' %>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="/" target="_blank" rel="noopener">Xem shop ↗</a>
+      <a href="/gdv" target="_blank" rel="noopener">Tab GDV ↗</a>
+      <span class="muted" style="color:#cbd5e1"><%= user.display_name || user.username %></span>
+      <form class="inline" method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike">Đăng xuất</button></form>
+    </nav>
+  </div>
+</header>
+<div class="admin-shell">
+  <aside class="admin-nav">
+    <% const items = isOwner
+      ? [
+          ['/admin', 'Tổng quan'],
+          ['/admin/accounts', 'Quản lý acc'],
+          ['/admin/accounts/new', '+ Đăng acc mới'],
+          ['/admin/categories', 'Danh mục & Ảnh FF'],
+          ['/admin/staff', '🛡️ Giao dịch viên / Admin'],
+          ['/admin/deposits', '💰 Duyệt nạp tiền'],
+          ['/admin/users', '👥 Thành viên & Số dư'],
+          ['/admin/orders', '📦 Đơn hàng toàn shop'],
+          ['/admin/settings', '⚙️ Giao diện & Thông báo'],
+          ['/admin/password', '🔑 Đổi mật khẩu'],
+        ]
+      : [
+          ['/admin', 'Tổng quan của tôi'],
+          ['/admin/accounts', 'Acc của tôi'],
+          ['/admin/accounts/new', '+ Đăng acc mới'],
+          ['/admin/categories', 'Danh mục & Ảnh FF'],
+          ['/admin/password', '🔑 Đổi mật khẩu'],
+        ]; %>
+    <% items.forEach(function (it) { %>
+      <a class="<%= ('/admin' + path).replace(/\/$/, '') === it[0] || (path === '/' && it[0] === '/admin') ? 'active' : '' %>" href="<%= it[0] %>"><%= it[1] %></a>
+    <% }) %>
+  </aside>
+  <div class="admin-main">
+    <% if (flash) { %><div class="flash <%= flash.type %>" style="margin-top:0;margin-bottom:16px"><%= flash.msg %></div><% } %>

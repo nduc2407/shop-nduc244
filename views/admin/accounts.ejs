@@ -1,0 +1,80 @@
+<%- include('../partials/admin-head', { title }) %>
+<div class="toolbar">
+  <h1 style="margin:0"><%= isOwner ? 'Quản lý toàn bộ acc' : 'Quản lý acc của bạn' %></h1>
+  <a class="btn" href="/admin/accounts/new">+ Đăng acc mới</a>
+</div>
+
+<div class="admin-tabs">
+  <a class="btn small <%= status === 'available' && scope === 'mine' ? '' : 'ghost' %>" href="/admin/accounts?status=available&scope=mine">Acc của tôi (Đang bán)</a>
+  <a class="btn small <%= status === 'sold' && scope === 'mine' ? '' : 'ghost' %>" href="/admin/accounts?status=sold&scope=mine">Acc của tôi (Đã bán)</a>
+  <a class="btn small <%= status === 'available' && scope === 'all' ? '' : 'ghost' %>" href="/admin/accounts?status=available&scope=all">Toàn shop (Đang bán)</a>
+  <% if (isOwner) { %>
+    <a class="btn small <%= status === 'sold' && scope === 'all' ? '' : 'ghost' %>" href="/admin/accounts?status=sold&scope=all">Toàn shop (Đã bán)</a>
+  <% } %>
+</div>
+
+<div class="card">
+  <% if (!accounts.length) { %><p class="muted">Không có acc nào trong mục này.</p><% } else { %>
+  <div class="tbl-wrap"><table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Ảnh Demo</th>
+        <th>Tiêu đề</th>
+        <th>Ảnh chi tiết</th>
+        <th>Danh mục</th>
+        <th>Người đăng</th>
+        <th>Giá</th>
+        <th>Trạng thái</th>
+        <th>Ngày đăng</th>
+        <th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+    <% accounts.forEach(function (a) { %>
+      <tr>
+        <td>#<%= a.id %></td>
+        <td>
+          <% if (a.image) { %>
+            <img src="<%= imgUrl(a.image) %>" alt="" style="width:68px;aspect-ratio:16/10;object-fit:cover;border-radius:6px;display:block">
+          <% } else { %>—<% } %>
+        </td>
+        <td><a href="/acc/<%= a.id %>" target="_blank" rel="noopener"><b><%= a.title %></b></a></td>
+        <td><b><%= a.detail_count || 0 %></b> ảnh</td>
+        <td><%= a.category || '—' %></td>
+        <td>
+          <span class="pill <%= a.creator_role === 'admin' ? 'pending' : 'approved' %>">
+            <%= a.creator_role === 'admin' ? '👑 ' : '🛡️ ' %><%= a.creator_name %>
+          </span>
+        </td>
+        <td><%= fmt(a.price) %></td>
+        <td><span class="pill <%= a.status %>"><%= a.status === 'sold' ? 'Đã bán' : 'Đang bán' %></span></td>
+        <td><%= a.created_at.slice(0, 10) %></td>
+        <td>
+          <% if (!a.canManage) { %>
+            <span class="muted" style="font-size:.82rem">🔒 Của Admin khác</span>
+          <% } else { %>
+            <div class="row-actions">
+              <form method="post" action="/admin/accounts/<%= a.id %>/status" onsubmit="return confirm('<%= a.status === 'available' ? 'Đánh dấu ' + a.title + ' là ĐÃ BÁN?' : 'Mở bán lại ' + a.title + '?' %>')">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="btn small <%= a.status === 'available' ? 'ok' : 'ghost' %>">
+                  <%= a.status === 'available' ? '✓ Đã bán' : '↺ Mở bán lại' %>
+                </button>
+              </form>
+              <% if (a.status === 'available') { %>
+                <a class="btn small ghost" href="/admin/accounts/<%= a.id %>/edit">Sửa</a>
+                <form method="post" action="/admin/accounts/<%= a.id %>/delete" onsubmit="return confirm('Xoá acc #<%= a.id %>?')">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn small danger">Xoá</button>
+                </form>
+              <% } %>
+            </div>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>
+<%- include('../partials/admin-foot') %>

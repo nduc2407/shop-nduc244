@@ -1,0 +1,18 @@
+<%- include('../partials/head', { title }) %>
+
+<div style="margin-bottom:12px">
+  <a class="ff-back-link" href="/staff/accounts">← Quay lại Acc của tôi</a>
+</div>
+<div class="card" style="max-width:680px">
+  <h1>Hồ sơ Giao dịch viên của bạn</h1>
+  <p class="muted">Thông tin này hiển thị công khai trên Tab <a href="/gdv"><b>Giao Dịch Viên</b></a>.</p>
+  <form method="post" action="/staff/profile">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label><span>Tên hiển thị *</span><input name="display_name" required maxlength="60" value="<%= user.display_name || user.username %>"></label>
+    <label><span>Số điện thoại / Zalo</span><input name="phone" maxlength="30" value="<%= user.phone || '' %>" placeholder="VD: 09xxxxxxxx"></label>
+    <label><span>Link Facebook</span><input name="facebook" maxlength="200" value="<%= user.facebook || '' %>" placeholder="https://facebook.com/..."></label>
+    <label><span>Giới thiệu ngắn</span><input name="note" maxlength="200" value="<%= user.note || '' %>" placeholder="VD: Chuyên thu mua & giao dịch acc Free Fire uy tín"></label>
+    <button class="btn">Lưu hồ sơ GDV</button>
+  </form>
+</div>
+<%- include('../partials/foot') %>

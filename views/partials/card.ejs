@@ -1,0 +1,32 @@
+<% const rar = rarity(a.price); %>
+<% const canEditCard = user && (user.role === 'admin' || (user.role === 'staff' && a.created_by === user.id)); %>
+<% const cardBase = user && user.role === 'admin' ? '/admin' : '/staff'; %>
+<article class="ff-acc-card <%= rar.k %>">
+  <a class="ff-acc-thumb" href="/acc/<%= a.id %>">
+    <img loading="lazy" src="<%= imgUrl(a.image) %>" alt="<%= a.title %>">
+    <span class="ff-acc-id"><%= /^MS\d+/i.test(a.title) ? a.title.split(' ')[0] : ('MS' + String(a.id).padStart(3, '0')) %></span>
+    <span class="ff-acc-rarity"><%= rar.label %></span>
+  </a>
+  <div class="ff-acc-body">
+    <div class="ff-acc-cat">
+      <%= a.category || 'Acc Free Fire' %>
+      <% if (a.seller_name) { %> · <span class="seller-mini"><%= a.seller_role === 'admin' ? '👑 ' : '🛡️ ' %><%= a.seller_name %></span><% } %>
+    </div>
+    <h3 class="ff-acc-title"><a href="/acc/<%= a.id %>"><%= a.title %></a></h3>
+    <div class="ff-acc-price">Giá: <b><%= fmt(a.price) %></b></div>
+    <a class="ff-red-btn" href="/acc/<%= a.id %>">XEM CHI TIẾT <span class="arr">→</span></a>
+    <% if (canEditCard) { %>
+      <div style="display:flex;gap:6px;width:100%;margin-top:8px;flex-wrap:wrap">
+        <form method="post" action="<%= cardBase %>/accounts/<%= a.id %>/status" onsubmit="return confirm('Đánh dấu <%= a.title %> là ĐÃ BÁN?')" style="width:100%;margin:0">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn small ok" style="width:100%"><i class="fa-solid fa-check"></i> Đã bán</button>
+        </form>
+        <a class="btn small ghost" style="flex:1;text-align:center" href="<%= cardBase %>/accounts/<%= a.id %>/edit"><i class="fa-solid fa-pen"></i> Sửa</a>
+        <form method="post" action="<%= cardBase %>/accounts/<%= a.id %>/delete" onsubmit="return confirm('Xoá acc <%= a.title %>?')" style="flex:1;margin:0">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn small danger" style="width:100%"><i class="fa-solid fa-trash"></i> Xoá</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</article>

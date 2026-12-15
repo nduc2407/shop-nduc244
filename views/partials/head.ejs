@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= shop.name %></title>
+  <meta name="description" content="<%= shop.tagline %>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Rubik+Bubbles&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="/static/style.css?v=20261216">
+  <script>
+    (function () {
+      try {
+        var dark = localStorage.getItem('ff_dark');
+        var accent = localStorage.getItem('ff_accent');
+        if (dark === '1') document.documentElement.classList.add('dark');
+        if (accent) document.documentElement.setAttribute('data-accent', accent);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="shop-body">
+<%- include('svg-defs') %>
+<header class="ff-header-wrap">
+  <div class="wrap">
+    <div class="ff-navbar">
+      <a class="ff-brand" href="/" aria-label="<%= shop.name %>">
+        <% if (shop.banner) { %><img src="<%= shop.banner %>" alt="<%= shop.name %>"><% } else { %><%- include('logo', { variant: 'compact' }) %><% } %>
+      </a>
+
+      <nav class="ff-desktop-links" aria-label="Điều hướng nhanh">
+        <a href="/" class="<%= path === '/' ? 'active' : '' %>">Trang chủ</a>
+        <a href="/gdv" class="<%= path === '/gdv' ? 'active' : '' %>">Giao dịch viên</a>
+        <a href="/me/deposit" class="<%= path.startsWith('/me/deposit') ? 'active' : '' %>">Nạp tiền</a>
+        <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
+          <% if (user.role === 'staff') { %>
+            <a href="/staff/accounts" class="ff-login-chip" style="background:#0284c7"><i class="fa-solid fa-user-shield"></i> Staff · Đăng acc</a>
+          <% } %>
+          <a href="/me/orders" class="<%= path.startsWith('/me/orders') ? 'active' : '' %>">Acc đã mua</a>
+          <a href="/me" class="ff-user-chip">
+            <% if (user.avatar) { %><img src="<%= user.avatar %>" alt="" referrerpolicy="no-referrer"><% } %>
+            <%= user.display_name || user.username %> · <b><%= fmt(user.balance) %></b>
+          </a>
+        <% } else if (user && user.role === 'admin') { %>
+          <a href="/admin" class="ff-login-chip" style="background:#d97706"><i class="fa-solid fa-crown"></i> Trang Chủ Shop</a>
+        <% } else { %>
+          <a href="/login" class="ff-login-chip"><i class="fa-brands fa-google"></i> Đăng nhập Google</a>
+        <% } %>
+      </nav>
+
+      <div class="ff-nav-actions">
+        <button type="button" class="i3d-btn" id="btn-dark-toggle" title="Chế độ Sáng / Tối" aria-label="Đổi giao diện sáng tối">
+          <%- include('icon', { name: 'moon', size: 40 }) %>
+        </button>
+
+        <div class="ff-palette-wrap">
+          <button type="button" class="i3d-btn" id="btn-palette-toggle" title="Đổi tông màu shop" aria-label="Đổi màu chủ đạo">
+            <%- include('icon', { name: 'palette', size: 40 }) %>
+          </button>
+          <div class="ff-palette-pop" id="palette-pop" hidden>
+            <div class="pop-title">Màu chủ đạo</div>
+            <div class="swatch-row">
+              <button type="button" class="swatch s-red" data-color="red" title="Đỏ Free Fire"></button>
+              <button type="button" class="swatch s-blue" data-color="blue" title="Xanh Băng"></button>
+              <button type="button" class="swatch s-purple" data-color="purple" title="Tím Huyền Thoại"></button>
+              <button type="button" class="swatch s-orange" data-color="orange" title="Cam Rực Lửa"></button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="i3d-btn" id="btn-menu-toggle" aria-expanded="false" aria-controls="ff-drawer" aria-label="Mở menu">
+          <%- include('icon', { name: 'menu', size: 42 }) %>
+        </button>
+      </div>
+    </div>
+
+    <div class="ff-drawer" id="ff-drawer" hidden>
+      <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
+        <div class="drawer-user">
+          <div class="du-left">
+            <% if (user.avatar) { %><img class="du-avatar" src="<%= user.avatar %>" alt="" referrerpolicy="no-referrer"><% } else { %><%- include('icon', { name: 'user', size: 32 }) %><% } %>
+            <div>
+              <div class="du-name">
+                <b><%= user.display_name || user.username %></b>
+                <% if (user.role === 'staff') { %><span class="pill approved" style="margin-left:4px">Staff</span><% } %>
+              </div>
+              <div class="du-bal">Số dư: <span><%= fmt(user.balance) %></span></div>
+            </div>
+          </div>
+          <a class="btn small" href="/me/deposit">+ Nạp tiền</a>
+        </div>
+      <% } else if (user && user.role === 'admin') { %>
+        <div class="drawer-auth">
+          <a class="btn block" href="/admin" style="background:#d97706;border-color:#d97706"><i class="fa-solid fa-crown"></i> Vào trang Quản trị Chủ Shop</a>
+        </div>
+      <% } else { %>
+        <div class="drawer-auth">
+          <a class="btn block" href="/login"><i class="fa-brands fa-google"></i> Đăng nhập bằng Google</a>
+        </div>
+      <% } %>
+      <div class="drawer-links">
+        <a href="/"><%- include('icon', { name: 'home', size: 28 }) %><span>Trang chủ Shop</span></a>
+        <a href="/gdv"><%- include('icon', { name: 'shield', size: 28 }) %><span>Danh sách Giao Dịch Viên</span></a>
+        <% if (user && user.role === 'staff') { %>
+          <a href="/staff/accounts/new" style="color:#0284c7"><i class="fa-solid fa-cloud-arrow-up fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span><b>+ Đăng acc mới (Staff)</b></span></a>
+          <a href="/staff/accounts" style="color:#0284c7"><i class="fa-solid fa-box fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span>Quản lý acc của tôi</span></a>
+          <a href="/staff/categories" style="color:#0284c7"><i class="fa-solid fa-folder-plus fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span>Danh mục của tôi</span></a>
+          <a href="/staff/profile" style="color:#0284c7"><i class="fa-solid fa-id-card fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span>Hồ sơ GDV của tôi</span></a>
+        <% } %>
+        <a href="/me/deposit"><%- include('icon', { name: 'card', size: 28 }) %><span>Nạp tiền vào tài khoản</span></a>
+        <a href="/me/orders"><%- include('icon', { name: 'gift', size: 28 }) %><span>Acc đã mua / Rút thưởng</span></a>
+        <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
+          <a href="/me"><%- include('icon', { name: 'user', size: 28 }) %><span>Quản lý tài khoản</span></a>
+        <% } %>
+        <a href="https://zalo.me/<%= shop.zalo.replace(/\D/g, '') %>" target="_blank" rel="noopener"><%- include('icon', { name: 'chat', size: 28 }) %><span>Hỗ trợ Zalo: <%= shop.zalo %></span></a>
+        <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
+          <form method="post" action="/logout" style="margin-top:6px">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="drawer-logout"><%- include('icon', { name: 'logout', size: 28 }) %><span>Đăng xuất</span></button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>

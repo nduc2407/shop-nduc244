@@ -1,0 +1,116 @@
+<%- include('partials/head', { title }) %>
+<% const rar = rarity(acc.price); %>
+<div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap">
+  <a class="ff-back-link" href="<%= acc.category_id ? '/?cat=' + acc.category_id + '#acc-list' : '/' %>">← Quay lại <%= acc.category || 'cửa hàng' %></a>
+  <a class="ff-back-link" href="/gdv">🛡️ Check Giao Dịch Viên</a>
+</div>
+<div class="detail">
+  <div>
+    <!-- Anh chi tiet chinh & Thanh chon anh nhanh -->
+    <div class="ff-detail-media <%= rar.k %>">
+      <div class="thumb">
+        <img id="main-img" src="<%= imgUrl(images[0]) %>" alt="<%= acc.title %>">
+        <span class="ff-acc-id">MS #<%= acc.id %></span>
+        <span class="ff-acc-rarity"><%= detailImages.length ? (detailImages.length + ' ảnh chi tiết') : rar.label %></span>
+      </div>
+    </div>
+
+    <% if (images.length > 1) { %>
+      <div class="gallery" role="list" aria-label="Chọn nhanh ảnh chi tiết">
+        <% images.forEach(function (name, i) { %>
+          <button type="button" class="g-thumb <%= i === 0 ? 'on' : '' %>" data-src="<%= imgUrl(name) %>" aria-label="Xem ảnh chi tiết <%= i + 1 %>">
+            <img loading="lazy" src="<%= imgUrl(name) %>" alt="">
+          </button>
+        <% }) %>
+      </div>
+      <script>
+        document.querySelectorAll('.g-thumb').forEach(function (b) {
+          b.addEventListener('click', function () {
+            document.getElementById('main-img').src = b.dataset.src;
+            document.querySelectorAll('.g-thumb').forEach(function (x) { x.classList.remove('on'); });
+            b.classList.add('on');
+          });
+        });
+      </script>
+    <% } %>
+
+    <div class="card" style="margin-top:18px">
+      <h2>Mô tả chi tiết Acc #<%= acc.id %></h2>
+      <div class="desc"><%= acc.description || 'Người bán chưa thêm mô tả chữ cho acc này.' %></div>
+    </div>
+
+    <!-- Hien thi day du ca Anh Demo va toan bo cac Anh Chi Tiet -->
+    <div class="card" style="margin-top:18px">
+      <h2>Hình ảnh tài khoản (<%= images.length %> ảnh)</h2>
+      <div style="display:grid;gap:14px;margin-top:12px">
+        <% images.forEach(function (name, idx) { %>
+          <figure style="margin:0">
+            <div class="muted" style="font-size:.82rem;font-weight:700;margin-bottom:5px">
+              <%= idx === 0 && acc.image && name === acc.image ? 'Ảnh Demo' : ('Ảnh chi tiết #' + (acc.image ? idx : idx + 1)) %>
+            </div>
+            <img loading="lazy" src="<%= imgUrl(name) %>" alt="Ảnh #<%= idx + 1 %> - <%= acc.title %>" style="width:100%;border-radius:12px;border:1px solid var(--line);display:block">
+          </figure>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <aside class="card buybox">
+    <span class="ff-group-tag"><%= acc.category || 'ACC FREE FIRE' %></span>
+    <h1><%= acc.title %></h1>
+    <div class="code">
+      Mã số: <b>#<%= acc.id %></b> · Đăng ngày <%= acc.created_at.slice(0, 10) %><br>
+      Người đăng:
+      <a href="/?seller=<%= acc.created_by %>#acc-list">
+        <b><%= acc.seller_role === 'admin' ? '👑 ' : '🛡️ ' %><%= acc.seller_name %></b>
+      </a>
+    </div>
+    <div class="big"><%= fmt(acc.price) %></div>
+
+    <% if (acc.status === 'sold') { %>
+      <span class="sold-badge">ĐÃ BÁN</span>
+      <p class="hint" style="margin-top:12px"><a href="/">Xem tài khoản Free Fire khác →</a></p>
+    <% } else if (user && (user.role === 'user' || user.role === 'staff')) { %>
+      <p class="muted" style="margin-bottom:12px">Số dư hiện tại: <b style="color:var(--accent)"><%= fmt(user.balance) %></b></p>
+      <% if (user.balance >= acc.price) { %>
+        <form method="post" action="/buy/<%= acc.id %>" onsubmit="return confirm('Xác nhận mua Acc #<%= acc.id %> với giá <%= fmt(acc.price) %>?')">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="ff-red-btn large">MUA NGAY · NHẬN ACC TỰ ĐỘNG</button>
+        </form>
+      <% } else { %>
+        <a class="ff-red-btn large" href="/me/deposit">👉 NẠP THÊM <%= fmt(acc.price - user.balance) %> ĐỂ MUA</a>
+      <% } %>
+    <% } else if (!user) { %>
+      <a class="ff-red-btn large" href="/login"><i class="fa-brands fa-google"></i> ĐĂNG NHẬP GOOGLE ĐỂ MUA</a>
+    <% } %>
+
+    <% if (user && (user.role === 'admin' || (user.role === 'staff' && acc.created_by === user.id))) { %>
+      <% const baseUrl = user.role === 'admin' ? '/admin' : '/staff'; %>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:8px;flex-wrap:wrap">
+        <form method="post" action="<%= baseUrl %>/accounts/<%= acc.id %>/status" onsubmit="return confirm('<%= acc.status === 'available' ? 'Đánh dấu acc này là ĐÃ BÁN?' : 'Mở bán lại acc này?' %>')">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn small <%= acc.status === 'available' ? 'ok' : 'ghost' %>">
+            <i class="fa-solid <%= acc.status === 'available' ? 'fa-check' : 'fa-rotate-left' %>"></i>
+            <%= acc.status === 'available' ? 'Đánh dấu Đã bán' : 'Mở bán lại' %>
+          </button>
+        </form>
+        <% if (acc.status === 'available') { %>
+          <a class="btn small ghost" href="<%= baseUrl %>/accounts/<%= acc.id %>/edit"><i class="fa-solid fa-pen"></i> Sửa acc này</a>
+          <form method="post" action="<%= baseUrl %>/accounts/<%= acc.id %>/delete" onsubmit="return confirm('Xoá acc #<%= acc.id %>?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn small danger"><i class="fa-solid fa-trash"></i> Xoá acc này</button>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+
+    <div class="assure">
+      <span>✅ Giao tài khoản & mật khẩu tự động ngay sau khi thanh toán.</span>
+      <span>🔒 Nạp tiền trên web do Chủ Shop (Zalo: <b><%= shop.zalo %></b>) xử lý trực tiếp.</span>
+      <% if (acc.seller_phone) { %>
+        <span>💬 Liên hệ người đăng acc: <b><%= acc.seller_name %> (<%= acc.seller_phone %>)</b></span>
+      <% } %>
+    </div>
+  </aside>
+</div>
+<%- include('partials/foot') %>

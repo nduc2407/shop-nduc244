@@ -1,0 +1,62 @@
+<%# Gradient dung chung cho toan bo icon 3D va logo. Khong dung display:none vi Chrome se khong ve gradient. %>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <defs>
+    <% var G3 = {
+      red: ['#ffa3a3', '#f0283a', '#a3122b'],
+      blue: ['#a6d4ff', '#2f7bff', '#1e3a8a'],
+      cyan: ['#bdf7ff', '#16c4e2', '#0b6c87'],
+      gold: ['#fff5bd', '#fbbf24', '#b45309'],
+      purple: ['#e6ccff', '#8b5cf6', '#4c1d95'],
+      green: ['#c8f9d8', '#22c55e', '#166534'],
+      orange: ['#ffdcae', '#fb7a1c', '#b4400b'],
+      pink: ['#ffd3ec', '#ec4899', '#9d174d'],
+      dark: ['#93a3bb', '#3b4a63', '#111827'],
+      zalo: ['#94c8ff', '#0a6cff', '#0040b8'],
+      fb: ['#9cc5ff', '#1877f2', '#0b4fb3']
+    }; %>
+    <% Object.keys(G3).forEach(function (k) { %>
+    <linearGradient id="g3-<%= k %>" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="<%= G3[k][0] %>"/>
+      <stop offset=".55" stop-color="<%= G3[k][1] %>"/>
+      <stop offset="1" stop-color="<%= G3[k][2] %>"/>
+    </linearGradient>
+    <% }) %>
+    <linearGradient id="g3-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Logo -->
+    <linearGradient id="lg-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff7c2"/>
+      <stop offset=".45" stop-color="#fcd34d"/>
+      <stop offset=".7" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="lg-fire" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff59d"/>
+      <stop offset=".32" stop-color="#ffc21a"/>
+      <stop offset=".66" stop-color="#ff5a1f"/>
+      <stop offset="1" stop-color="#c81e1e"/>
+    </linearGradient>
+    <linearGradient id="lg-ice" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".5" stop-color="#c7f0ff"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="lg-navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b4fb8"/>
+      <stop offset="1" stop-color="#0f1b4d"/>
+    </linearGradient>
+    <linearGradient id="lg-shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a59"/>
+      <stop offset=".55" stop-color="#e11d2a"/>
+      <stop offset="1" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="lg-ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+  </defs>
+</svg>
+

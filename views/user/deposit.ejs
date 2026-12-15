@@ -1,0 +1,81 @@
+<%- include('../partials/head', { title }) %>
+<div style="padding:26px 0 50px;display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));align-items:start">
+  <div class="card">
+    <h2>Nạp tiền vào tài khoản</h2>
+    <p class="muted">Chọn số tiền, quét mã QR bằng app ngân hàng, chuyển khoản xong thì bấm “Gửi lệnh nạp” để admin cộng tiền.</p>
+
+    <% const quick = [50000, 100000, 200000, 500000]; %>
+    <label><span>Số tiền muốn nạp (VNĐ)</span>
+      <input type="number" id="amount" name="amount_preview" min="10000" max="50000000" step="1000" placeholder="VD: 100000" inputmode="numeric" form="deposit-form">
+    </label>
+    <div class="chips" style="margin-bottom:14px">
+      <% quick.forEach(function (v) { %><button type="button" class="chip quick" data-v="<%= v %>"><%= fmt(v) %></button><% }) %>
+    </div>
+
+    <% if (shop.bank.bin) { %>
+      <div class="qrbox">
+        <img id="qr" src="/me/deposit/qr.svg" width="230" height="230" alt="Mã QR chuyển khoản <%= code %>">
+        <div class="qrinfo">
+          <div class="muted">Nội dung chuyển khoản (đã điền sẵn trong QR)</div>
+          <div class="qrcode"><%= code %></div>
+          <div class="muted" style="margin-top:8px"><%= shop.bank.name %></div>
+          <div><b><%= shop.bank.account %></b></div>
+          <div class="muted"><%= shop.bank.owner %></div>
+        </div>
+      </div>
+      <p class="hint">Giữ nguyên nội dung <b><%= code %></b> để admin biết khoản chuyển của bạn. Nếu app không tự điền, hãy nhập tay.</p>
+    <% } else { %>
+      <div class="cred" style="user-select:text">Ngân hàng: <%= shop.bank.name %>
+Số tài khoản: <%= shop.bank.account %>
+Chủ tài khoản: <%= shop.bank.owner %>
+Nội dung chuyển khoản: <%= code %></div>
+    <% } %>
+
+    <form id="deposit-form" method="post" action="/me/deposit" style="margin-top:18px">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="amount" id="amount-real">
+      <label><span>Ghi chú (không bắt buộc)</span><input name="note" maxlength="200" placeholder="VD: chuyển lúc 14:30, tên người chuyển..."></label>
+      <button class="btn">Gửi lệnh nạp</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Lịch sử nạp</h2>
+    <% if (!deposits.length) { %><p class="muted">Chưa có lệnh nạp nào.</p><% } else { %>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Thời gian</th><th>Số tiền</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        <% const label = { pending: 'Chờ duyệt', approved: 'Đã cộng', rejected: 'Từ chối' }; %>
+        <% deposits.forEach(function (d) { %>
+          <tr><td><%= d.created_at %></td><td><%= fmt(d.amount) %></td><td><span class="pill <%= d.status %>"><%= label[d.status] %></span></td></tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </div>
+</div>
+<script>
+  (function () {
+    var input = document.getElementById('amount');
+    var real = document.getElementById('amount-real');
+    var qr = document.getElementById('qr');
+    var timer;
+    function update() {
+      var v = parseInt(input.value, 10);
+      real.value = isNaN(v) ? '' : v;
+      if (!qr) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        qr.src = '/me/deposit/qr.svg' + (v >= 10000 && v <= 50000000 ? '?amount=' + v : '') + (v ? '&' : '?') + 't=' + Date.now();
+      }, 250);
+    }
+    input.addEventListener('input', update);
+    document.querySelectorAll('.quick').forEach(function (b) {
+      b.addEventListener('click', function () { input.value = b.dataset.v; update(); });
+    });
+    document.getElementById('deposit-form').addEventListener('submit', function (e) {
+      if (!real.value) { e.preventDefault(); input.focus(); }
+    });
+  })();
+</script>
+<%- include('../partials/foot') %>

@@ -1,0 +1,10 @@
+<%- include('../partials/head', { title }) %>
+<div class="card" style="max-width:640px;margin:30px auto 50px">
+  <h1>Đơn hàng #<%= order.id %></h1>
+  <p><b><%= order.title %></b><br><span class="muted">Giá: <%= fmt(order.price) %> · Mua lúc <%= order.created_at %></span></p>
+  <h3>Thông tin đăng nhập</h3>
+  <div class="cred"><%= login %></div>
+  <p class="hint">Hãy đăng nhập acc và đổi mật khẩu/thông tin bảo mật ngay sau khi nhận. Bấm vào khung để chọn toàn bộ nội dung.</p>
+  <a class="btn ghost" href="/me/orders">← Danh sách đơn</a>
+</div>
+<%- include('../partials/foot') %>

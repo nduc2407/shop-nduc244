@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title }) %>
+<div style="padding:26px 0 50px">
+  <h1>Acc đã mua</h1>
+  <div class="card">
+    <% if (!orders.length) { %>
+      <p class="muted">Bạn chưa mua acc nào. <a href="/">Xem cửa hàng</a></p>
+    <% } else { %>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Mã đơn</th><th>Acc</th><th>Giá</th><th>Thời gian</th><th></th></tr></thead>
+        <tbody>
+        <% orders.forEach(function (o) { %>
+          <tr><td>#<%= o.id %></td><td><%= o.title %></td><td><%= fmt(o.price) %></td><td><%= o.created_at %></td><td><a href="/me/orders/<%= o.id %>">Xem thông tin acc</a></td></tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,75 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1>Giao diện, Thông báo & Liên hệ</h1>
+
+<div class="card" style="max-width:860px">
+  <form method="post" action="/admin/settings" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="form-grid">
+      <label><span>Tên Shop</span>
+        <input name="shop_name" value="<%= shop.name %>" required maxlength="60">
+      </label>
+      <label><span>Tên nhóm tìm kiếm (VD: ACC FREEFIRE CHẤT)</span>
+        <input name="group_title" value="<%= shop.groupTitle %>" maxlength="60">
+      </label>
+      <label class="full"><span>Mô tả ngắn (Slogan dưới chân trang)</span>
+        <input name="shop_tagline" value="<%= shop.tagline %>" maxlength="140">
+      </label>
+      <label><span>Số Zalo liên hệ (hiện ở nút nổi Zalo)</span>
+        <input name="zalo" value="<%= shop.zalo %>" maxlength="30" placeholder="VD: 0855754647">
+      </label>
+      <label><span>Link Facebook (hiện ở nút nổi Facebook)</span>
+        <input name="facebook" value="<%= shop.facebook %>" maxlength="200" placeholder="https://facebook.com/...">
+      </label>
+      <label class="full"><span>Thông tin liên hệ dưới chân trang</span>
+        <input name="shop_contact" value="<%= shop.contact %>" maxlength="140">
+      </label>
+
+      <label class="full"><span>Nội dung khung 🔔 THÔNG BÁO trang chủ (mỗi dòng là 1 mục in đậm)</span>
+        <textarea name="notice" rows="5"><%= shop.noticeText %></textarea>
+      </label>
+
+      <div class="full" style="margin-bottom:16px;padding:14px;border:1px solid var(--line);border-radius:12px">
+        <span style="display:block;font-size:.86rem;font-weight:700;margin-bottom:8px">Ảnh Logo & Banner khung đầu trang</span>
+        <% if (shop.banner) { %>
+          <img src="<%= shop.banner %>" alt="Banner hiện tại" style="max-height:110px;background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:10px">
+        <% } else { %>
+          <div style="max-width:320px;margin-bottom:10px"><%- include('../partials/logo', { variant: 'compact' }) %></div>
+          <div class="hint" style="margin-bottom:8px">Đang dùng logo 3D mặc định. Tải ảnh lên nếu muốn thay bằng logo riêng.</div>
+        <% } %>
+        <input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif">
+        <label style="margin-top:8px;margin-bottom:0;display:flex;align-items:center;gap:8px;font-size:.86rem">
+          <input type="checkbox" name="reset_banner" value="1" style="width:auto"> Quay lại dùng logo 3D mặc định
+        </label>
+      </div>
+
+      <h3 class="full" style="margin-top:8px">Đăng nhập bằng Google (Khách hàng & Chủ Shop)</h3>
+      <label class="full"><span>Google OAuth Client ID</span>
+        <input name="google_client_id" value="<%= shop.googleClientId %>" maxlength="200" placeholder="xxxxxxxx.apps.googleusercontent.com">
+        <div class="hint">
+          Tạo tại Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID → loại <b>Web application</b>.
+          Mục <b>Authorized JavaScript origins</b> thêm <code>http://localhost:3000</code> và link public của shop (https://...).
+        </div>
+      </label>
+      <label class="full"><span>Email Google của Chủ Shop (dùng để đăng nhập <code>/admin/login</code> bằng Google)</span>
+        <input type="email" name="owner_email" value="<%= typeof ownerEmail !== 'undefined' ? ownerEmail : '' %>" maxlength="200" placeholder="VD: gmail-chu-shop@gmail.com">
+        <div class="hint">Chỉ duy nhất Gmail điền ở đây mới bấm được nút Google để vào trang <code>/admin</code>.</div>
+      </label>
+
+      <h3 class="full" style="margin-top:8px">Tài khoản Ngân hàng nhận nạp tiền (VietQR)</h3>
+      <label><span>Mã BIN 6 số ngân hàng (VD: Vietcombank 970436, MB 970422)</span>
+        <input name="bank_bin" value="<%= shop.bank.bin %>" maxlength="10" placeholder="970422">
+      </label>
+      <label><span>Tên ngân hàng</span>
+        <input name="bank_name" value="<%= shop.bank.name %>" maxlength="60" placeholder="MB Bank">
+      </label>
+      <label><span>Số tài khoản</span>
+        <input name="bank_account" value="<%= shop.bank.account %>" maxlength="30">
+      </label>
+      <label><span>Chủ tài khoản (in hoa không dấu)</span>
+        <input name="bank_owner" value="<%= shop.bank.owner %>" maxlength="80">
+      </label>
+    </div>
+    <button class="btn">Lưu toàn bộ cài đặt</button>
+  </form>
+</div>
+<%- include('../partials/admin-foot') %>

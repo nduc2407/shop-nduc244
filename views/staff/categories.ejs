@@ -1,0 +1,46 @@
+<%- include('../partials/head', { title }) %>
+
+<div style="margin-bottom:12px">
+  <a class="ff-back-link" href="/staff/accounts">← Quay lại Acc của tôi</a>
+</div>
+<h1>Danh mục do bạn tạo</h1>
+
+<div class="card" style="margin-bottom:18px">
+  <h2>+ Tạo danh mục mới</h2>
+  <form method="post" action="/staff/categories" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="form-grid">
+      <label><span>Tên danh mục *</span><input name="name" required maxlength="50" placeholder="VD: Acc FF Random 50k..."></label>
+      <label><span>Chọn ảnh mẫu FF</span>
+        <select name="preset_image">
+          <% presets.forEach(function (p) { %><option value="<%= p.url %>"><%= p.label %></option><% }) %>
+        </select>
+      </label>
+      <label class="full"><span>Hoặc tải ảnh bìa riêng (tùy chọn)</span><input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+    </div>
+    <button class="btn">+ Tạo danh mục</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Danh mục của bạn (<%= categories.length %>)</h2>
+  <% if (!categories.length) { %>
+    <p class="muted" style="margin:0">Bạn chưa tạo danh mục riêng nào (khi đăng acc bạn vẫn chọn được các danh mục sẵn có của shop).</p>
+  <% } else { %>
+    <div style="display:grid;gap:14px">
+      <% categories.forEach(function (c) { %>
+        <div class="admin-cat-row">
+          <img src="<%= imgUrl(c.image, '/static/images/cat-duoi-2m.jpg') %>" alt="" style="width:100%;aspect-ratio:16/9.5;object-fit:cover;border-radius:9px">
+          <div>
+            <b><%= c.name %></b> <span class="muted">(<%= c.n %> acc)</span>
+            <form method="post" action="/staff/categories/<%= c.id %>/delete" onsubmit="return confirm('Xoá danh mục <%= c.name %>?')" style="margin-top:8px">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small danger">Xoá danh mục</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

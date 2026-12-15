@@ -1,0 +1,207 @@
+<%- include('../partials/admin-head', { title }) %>
+<h1>Quản lý Giao dịch viên & Cấp quyền Staff (Google)</h1>
+
+<div class="card" style="max-width:980px;margin-bottom:20px;border-left:5px solid #d97706">
+  <b>Cơ chế phân quyền:</b>
+  <span class="muted">
+    Trang <code>/admin</code> chỉ duy nhất <b>Chủ Shop (bạn)</b> quản lý (duyệt nạp tiền, cập nhật số dư, thêm/sửa/xoá tất cả).
+    Khi bạn cấp quyền <b>Staff</b> cho bất kỳ <b>Email Google</b> nào bên dưới (hoặc bấm <b>Cấp Staff</b> ở mục <a href="/admin/users">Thành viên</a>), người đó đăng nhập Google ngay trên trang chủ sẽ tự động thấy thêm các chức năng Staff (<b>+ Đăng acc</b>, <b>Sửa/Xoá acc của chính họ</b>, <b>Danh mục của họ</b>) ngay trên giao diện shop!
+  </span>
+</div>
+
+<div class="admin-split" style="margin-bottom:24px">
+  <div class="card">
+    <h2><i class="fa-solid fa-user-plus"></i> Cấp quyền Staff theo Email Google</h2>
+    <form id="add-staff-form" method="post" action="/admin/staff">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="form-grid">
+        <label class="full"><span>Email Google của Staff *</span>
+          <input id="s-email" type="email" name="email" required maxlength="200" placeholder="VD: nguyenvana@gmail.com">
+          <div class="hint">Nếu khách đã đăng nhập Google trước đó sẽ được nâng lên Staff ngay; nếu chưa thì hệ thống tự gắn quyền Staff ngay lần đầu họ đăng nhập Google.</div>
+        </label>
+        <label><span>Tên hiển thị trên Tab GDV *</span>
+          <input id="s-name" name="display_name" required maxlength="60" placeholder="VD: GDV Minh Quân">
+        </label>
+        <label><span>Số điện thoại / Zalo</span>
+          <input id="s-phone" name="phone" maxlength="30" placeholder="VD: 09xxxxxxxx">
+        </label>
+        <label><span>Link Facebook</span>
+          <input id="s-fb" name="facebook" maxlength="200" placeholder="https://facebook.com/...">
+        </label>
+        <label><span>Chức vụ / Huy hiệu</span>
+          <input id="s-badge" name="badge" maxlength="80" value="Giao Dịch Viên Chính Thức">
+        </label>
+        <label class="full"><span>Ghi chú giới thiệu</span>
+          <input id="s-note" name="note" maxlength="200" placeholder="VD: Chuyên thu mua & bán acc Free Fire uy tín">
+        </label>
+        <label class="full" style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+          <input type="checkbox" name="show_gdv" value="1" checked style="width:auto">
+          <span style="margin:0">Hiển thị ngay trên Tab "Giao Dịch Viên" ngoài trang khách</span>
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="btn" type="submit"><i class="fa-solid fa-shield-halved"></i> Cấp quyền Staff ngay</button>
+        <span id="add-staff-msg" style="font-size:.9rem;font-weight:600"></span>
+      </div>
+    </form>
+  </div>
+
+  <!-- XEM TRUOC TRUC TIEP THE GDV -->
+  <aside class="admin-split-side">
+    <div style="font-weight:800;font-size:.86rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em">
+      <i class="fa-solid fa-eye"></i> Xem trước thẻ trên Tab /gdv
+    </div>
+    <article class="gdv-card">
+      <div class="gdv-top">
+        <div class="gdv-avatar"><i class="fa-solid fa-user-shield" style="font-size:34px;color:#0284c7"></i></div>
+        <div class="gdv-meta">
+          <span class="gdv-role-pill staff">GIAO DỊCH VIÊN</span>
+          <h3 id="pv-s-name">Tên Giao Dịch Viên</h3>
+          <div class="gdv-badge-line" id="pv-s-badge">Giao Dịch Viên Chính Thức</div>
+        </div>
+      </div>
+      <p class="gdv-note" id="pv-s-note" style="display:none"></p>
+      <div class="gdv-info-box">
+        <div><span>Email Google:</span> <b id="pv-s-email">chua-nhap@gmail.com</b></div>
+        <div><span>SĐT / Zalo:</span> <b id="pv-s-phone">Đang cập nhật</b></div>
+      </div>
+      <div class="gdv-actions">
+        <span class="gdv-btn zalo"><i class="fa-solid fa-comments"></i> Zalo</span>
+        <span class="gdv-btn fb" id="pv-s-fb" style="display:none"><i class="fa-brands fa-facebook-f"></i> Facebook</span>
+      </div>
+    </article>
+  </aside>
+</div>
+
+<div class="card" style="max-width:980px">
+  <h2>Danh sách Chủ Shop & Staff (<span id="staff-count"><%= admins.length %></span>)</h2>
+  <div id="staff-list" style="display:grid;gap:18px;margin-top:12px">
+    <% admins.forEach(function (a) { %>
+      <div style="border:2px solid <%= a.role === 'admin' ? '#f59e0b' : 'var(--line)' %>;border-radius:14px;padding:16px;background:var(--surface)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <% if (a.avatar) { %><img src="<%= a.avatar %>" alt="" referrerpolicy="no-referrer" style="width:30px;height:30px;border-radius:50%"><% } %>
+            <span class="pill <%= a.role === 'admin' ? 'pending' : (a.banned ? 'rejected' : 'approved') %>">
+              <%= a.role === 'admin' ? '👑 CHỦ SHOP (BẠN)' : (a.banned ? '🚫 ĐÃ KHOÁ' : '🛡️ STAFF GDV') %>
+            </span>
+            <b style="font-size:1.04rem"><%= a.display_name || a.username %></b>
+            <span class="muted"><%= a.email ? a.email : ('@' + a.username) %></span>
+          </div>
+          <div class="muted" style="font-size:.86rem">
+            Đang bán: <b><%= a.acc_available %></b> acc · Đã bán: <b><%= a.acc_sold %></b> acc
+          </div>
+        </div>
+
+        <form method="post" action="/admin/staff/<%= a.id %>/update">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="form-grid">
+            <label><span>Tên hiển thị</span><input name="display_name" required maxlength="60" value="<%= a.display_name || a.username %>"></label>
+            <label><span>SĐT / Zalo</span><input name="phone" maxlength="30" value="<%= a.phone %>"></label>
+            <label><span>Link Facebook</span><input name="facebook" maxlength="200" value="<%= a.facebook %>"></label>
+            <label><span>Chức vụ / Huy hiệu</span><input name="badge" maxlength="80" value="<%= a.badge %>"></label>
+            <label class="full"><span>Ghi chú trên Tab GDV</span><input name="note" maxlength="200" value="<%= a.note %>"></label>
+            <label class="full" style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <input type="checkbox" name="show_gdv" value="1" <%= a.show_gdv ? 'checked' : '' %> style="width:auto">
+              <span style="margin:0">Hiển thị trên Tab "Giao Dịch Viên" ngoài trang khách</span>
+            </label>
+          </div>
+          <div class="row-actions"><button class="btn small">Lưu thông tin</button></div>
+        </form>
+
+        <% if (a.role === 'staff') { %>
+          <div class="row-actions" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">
+            <form method="post" action="/admin/staff/<%= a.id %>/demote">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small ghost">Hạ về Khách hàng</button>
+            </form>
+            <form method="post" action="/admin/staff/<%= a.id %>/ban">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small ghost"><%= a.banned ? 'Mở khoá' : 'Tạm khoá' %></button>
+            </form>
+            <form method="post" action="/admin/staff/<%= a.id %>/delete" onsubmit="return confirm('Xoá tài khoản Staff <%= a.email || a.username %>?')">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small danger">Xoá hẳn</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var sEmail = document.getElementById('s-email');
+    var sName = document.getElementById('s-name');
+    var sPhone = document.getElementById('s-phone');
+    var sBadge = document.getElementById('s-badge');
+    var sNote = document.getElementById('s-note');
+    var sFb = document.getElementById('s-fb');
+
+    var pvEmail = document.getElementById('pv-s-email');
+    var pvName = document.getElementById('pv-s-name');
+    var pvPhone = document.getElementById('pv-s-phone');
+    var pvBadge = document.getElementById('pv-s-badge');
+    var pvNote = document.getElementById('pv-s-note');
+    var pvFb = document.getElementById('pv-s-fb');
+
+    function sync() {
+      pvEmail.textContent = (sEmail.value || '').trim() || 'chua-nhap@gmail.com';
+      pvName.textContent = (sName.value || '').trim() || 'Tên Giao Dịch Viên';
+      pvPhone.textContent = (sPhone.value || '').trim() || 'Đang cập nhật';
+      pvBadge.textContent = (sBadge.value || '').trim() || 'Giao Dịch Viên Chính Thức';
+      var nt = (sNote.value || '').trim();
+      pvNote.textContent = nt;
+      pvNote.style.display = nt ? 'block' : 'none';
+      pvFb.style.display = (sFb.value || '').trim() ? 'inline-block' : 'none';
+    }
+    [sEmail, sName, sPhone, sBadge, sNote, sFb].forEach(function (el) { el.addEventListener('input', sync); });
+    sync();
+
+    var form = document.getElementById('add-staff-form');
+    var msg = document.getElementById('add-staff-msg');
+    var list = document.getElementById('staff-list');
+    var countEl = document.getElementById('staff-count');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      msg.style.color = 'var(--muted)';
+      msg.textContent = 'Đang cấp quyền Staff...';
+      var body = new URLSearchParams(new FormData(form));
+      fetch('/admin/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+        body: body
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) {
+            msg.style.color = 'var(--err)';
+            msg.textContent = d.error || 'Cấp quyền thất bại.';
+            return;
+          }
+          var a = d.staff;
+          var esc = function (s) { return String(s || '').replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+          var div = document.createElement('div');
+          div.style.cssText = 'border:2px solid #22c55e;border-radius:14px;padding:16px;background:var(--surface)';
+          div.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+              '<div><span class="pill approved">🛡️ STAFF MỚI</span> <b style="margin-left:8px;font-size:1.05rem">' + esc(a.display_name) + '</b> <span class="muted">(' + esc(a.email) + ')</span></div>' +
+              '<div class="muted" style="font-size:.86rem">Zalo: <b>' + esc(a.phone || 'Chưa nhập') + '</b> · Đã hiện ngay ngoài <a href="/gdv" target="_blank">/gdv ↗</a></div>' +
+            '</div>';
+          list.appendChild(div);
+          countEl.textContent = Number(countEl.textContent) + 1;
+          msg.style.color = 'var(--ok)';
+          msg.textContent = '✅ Đã cấp quyền Staff cho ' + a.display_name + ' (' + a.email + ')!';
+          form.reset();
+          sBadge.value = 'Giao Dịch Viên Chính Thức';
+          sync();
+        })
+        .catch(function () {
+          msg.style.color = 'var(--err)';
+          msg.textContent = 'Lỗi kết nối, vui lòng thử lại.';
+        });
+    });
+  })();
+</script>
+<%- include('../partials/admin-foot') %>

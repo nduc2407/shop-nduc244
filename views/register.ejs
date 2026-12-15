@@ -1,0 +1,22 @@
+<%- include('partials/head', { title }) %>
+<div class="card narrow">
+  <div class="auth-logo"><%- include('partials/logo', { variant: 'compact' }) %></div>
+  <h1 class="auth-title">Tạo tài khoản</h1>
+  <p class="muted auth-sub">Chỉ cần 1 chạm với tài khoản Google, không cần nhớ mật khẩu.</p>
+
+  <%- include('partials/google-btn', { gText: 'signup_with' }) %>
+
+  <div class="auth-or"><span>hoặc</span></div>
+  <details class="auth-classic">
+    <summary>Đăng ký bằng tên đăng nhập &amp; mật khẩu</summary>
+    <form method="post" action="/register">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label><span>Tên đăng nhập</span><input name="username" required minlength="4" maxlength="20" pattern="[A-Za-z0-9_]+" autocomplete="username" placeholder="4-20 ký tự chữ, số"></label>
+      <label><span>Mật khẩu</span><input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự"></label>
+      <label><span>Nhập lại mật khẩu</span><input type="password" name="password2" required minlength="6" autocomplete="new-password" placeholder="Nhập lại mật khẩu"></label>
+      <button class="ff-red-btn large">TẠO TÀI KHOẢN</button>
+    </form>
+  </details>
+  <p class="hint" style="margin-top:16px;text-align:center">Đã có tài khoản? <a href="/login"><b>Đăng nhập</b></a></p>
+</div>
+<%- include('partials/foot') %>
