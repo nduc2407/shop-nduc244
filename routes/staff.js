@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const db = require('../lib/db');
+const cloud = require('../lib/cloud');
 const { encrypt } = require('../lib/crypto');
 const { flash, requireStaff, csrfCheck } = require('../lib/middleware');
 
@@ -59,26 +60,22 @@ function getUploadedList(req, field) {
   return req.files[field] || [];
 }
 
-function saveMemFile(file) {
-  if (!file || !file.buffer) return null;
-  const ext = MIME_EXT[file.mimetype] || '.jpg';
-  const name = crypto.randomBytes(12).toString('hex') + ext;
-  fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
-  return name;
+async function saveMemFile(file) {
+  return cloud.saveImageFile(file);
 }
 
 function removeImage(name) {
-  if (!name || name.startsWith('/') || name.startsWith('http')) return;
-  fs.unlink(path.join(UPLOAD_DIR, path.basename(name)), () => {});
+  cloud.removeImage(name);
 }
 
 function dropIfUnused(name) {
-  if (!name || name.startsWith('/') || name.startsWith('http')) return;
+  if (!name || name.startsWith('/')) return;
+  const bannerVal = name.startsWith('http') ? name : '/uploads/' + name;
   const used =
     db.prepare('SELECT 1 FROM account_images WHERE filename = ?').get(name) ||
     db.prepare('SELECT 1 FROM accounts WHERE image = ?').get(name) ||
     db.prepare('SELECT 1 FROM categories WHERE image = ?').get(name) ||
-    db.prepare("SELECT 1 FROM settings WHERE key = 'banner' AND value = ?").get('/uploads/' + name);
+    db.prepare("SELECT 1 FROM settings WHERE key = 'banner' AND value = ?").get(bannerVal);
   if (!used) removeImage(name);
 }
 
@@ -155,7 +152,7 @@ router.get('/accounts/new', (req, res) => {
   });
 });
 
-router.post('/accounts', (req, res) => {
+router.post('/accounts', async (req, res) => {
   const wantsJson = (req.headers.accept || '').includes('application/json');
   const fail = (msg) => {
     if (wantsJson) return res.status(400).json({ ok: false, error: msg });
@@ -178,13 +175,14 @@ router.post('/accounts', (req, res) => {
   const written = [];
   let newId;
   try {
-    const demoFilename = saveMemFile(demoMem);
+    const demoFilename = await saveMemFile(demoMem);
     written.push(demoFilename);
-    const detailNames = detailFiles.map((file) => {
-      const n = saveMemFile(file);
+    const detailNames = [];
+    for (const file of detailFiles) {
+      const n = await saveMemFile(file);
       written.push(n);
-      return n;
-    });
+      detailNames.push(n);
+    }
 
     const ins = db.prepare(
       'INSERT INTO accounts (category_id, created_by, title, description, price, image, login_enc) VALUES (?,?,?,?,?,?,?)'
@@ -209,7 +207,7 @@ router.post('/accounts', (req, res) => {
 });
 
 /* ---------- Tai tung Anh Chi Tiet 1 (khong bao gio bi Serveo ngat ket noi) ---------- */
-router.post('/accounts/:id/detail-image', (req, res) => {
+router.post('/accounts/:id/detail-image', async (req, res) => {
   const acc = db.prepare('SELECT * FROM accounts WHERE id = ?').get(req.params.id);
   if (!acc || !canOwn(req.user, acc) || acc.status !== 'available') {
     return res.status(403).json({ ok: false, error: 'Không có quyền thêm ảnh cho acc này.' });
@@ -220,7 +218,7 @@ router.post('/accounts/:id/detail-image', (req, res) => {
 
   let filename;
   try {
-    filename = saveMemFile(file);
+    filename = await saveMemFile(file);
     const maxPos = db.prepare('SELECT COALESCE(MAX(position), -1) m FROM account_images WHERE account_id = ?').get(acc.id).m;
     db.prepare('INSERT INTO account_images (account_id, filename, position) VALUES (?,?,?)').run(acc.id, filename, maxPos + 1);
     return res.json({ ok: true, filename });
@@ -255,7 +253,7 @@ router.get('/accounts/:id/edit', (req, res) => {
   });
 });
 
-router.post('/accounts/:id', (req, res) => {
+router.post('/accounts/:id', async (req, res) => {
   const wantsJson = (req.headers.accept || '').includes('application/json');
   const fail = (msg, redir = '/staff/accounts') => {
     if (wantsJson) return res.status(400).json({ ok: false, error: msg });
@@ -280,13 +278,14 @@ router.post('/accounts/:id', (req, res) => {
   const written = [];
 
   try {
-    const nextDemo = demoFiles[0] ? saveMemFile(demoFiles[0]) : acc.image;
+    const nextDemo = demoFiles[0] ? await saveMemFile(demoFiles[0]) : acc.image;
     if (demoFiles[0]) written.push(nextDemo);
-    const detailNames = detailFiles.map((file) => {
-      const n = saveMemFile(file);
+    const detailNames = [];
+    for (const file of detailFiles) {
+      const n = await saveMemFile(file);
       written.push(n);
-      return n;
-    });
+      detailNames.push(n);
+    }
 
     db.transaction(() => {
       const fresh = db.prepare('SELECT status FROM accounts WHERE id = ?').get(acc.id);
@@ -371,7 +370,7 @@ router.get('/categories', (req, res) => {
   res.render('staff/categories', { title: 'Staff · Danh mục của tôi', categories, presets: PRESET_CAT_BANNERS });
 });
 
-router.post('/categories', (req, res) => {
+router.post('/categories', async (req, res) => {
   const name = (req.body.name || '').trim().slice(0, 50);
   const sortOrder = parseInt(req.body.sort_order, 10) || 10;
   const imgFiles = getUploadedList(req, 'images');
@@ -382,10 +381,15 @@ router.post('/categories', (req, res) => {
   } else if (db.prepare('SELECT 1 FROM categories WHERE name = ?').get(name)) {
     flash(req, 'error', 'Tên danh mục đã tồn tại.');
   } else {
-    const uploaded = imgFiles[0] ? saveMemFile(imgFiles[0]) : null;
-    const image = uploaded || (PRESET_CAT_BANNERS.some((p) => p.url === preset) ? preset : PRESET_CAT_BANNERS[0].url);
-    db.prepare('INSERT INTO categories (name, image, sort_order, created_by) VALUES (?, ?, ?, ?)').run(name, image, sortOrder, req.user.id);
-    flash(req, 'ok', 'Đã tạo danh mục mới của bạn.');
+    try {
+      const uploaded = imgFiles[0] ? await saveMemFile(imgFiles[0]) : null;
+      const image = uploaded || (PRESET_CAT_BANNERS.some((p) => p.url === preset) ? preset : PRESET_CAT_BANNERS[0].url);
+      db.prepare('INSERT INTO categories (name, image, sort_order, created_by) VALUES (?, ?, ?, ?)').run(name, image, sortOrder, req.user.id);
+      flash(req, 'ok', 'Đã tạo danh mục mới của bạn.');
+    } catch (e) {
+      console.error(e);
+      flash(req, 'error', 'Tải ảnh danh mục thất bại, vui lòng thử lại.');
+    }
   }
   res.redirect('/staff/categories');
 });

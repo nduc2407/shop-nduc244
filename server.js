@@ -4,9 +4,15 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const db = require('./lib/db');
-const { encrypt } = require('./lib/crypto');
-const { loadUser, csrfToken, csrfCheck } = require('./lib/middleware');
+const cloud = require('./lib/cloud');
+
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data.db');
+
+async function boot() {
+  await cloud.restoreDatabaseIfNeeded(DB_FILE);
+
+  const db = require('./lib/db');
+  const { loadUser, csrfToken, csrfCheck } = require('./lib/middleware');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -48,7 +54,10 @@ function buildShopConfig() {
     zalo: s.zalo || SHOP_DEFAULTS.zalo,
     facebook: s.facebook || SHOP_DEFAULTS.facebook,
     groupTitle: s.group_title || SHOP_DEFAULTS.groupTitle,
-    banner: s.banner && s.banner.startsWith('/uploads/') ? s.banner : null,
+    banner:
+      s.banner && (s.banner.startsWith('/uploads/') || s.banner.startsWith('https://') || s.banner.startsWith('http://'))
+        ? s.banner
+        : null,
     googleClientId: (s.google_client_id || process.env.GOOGLE_CLIENT_ID || '').trim(),
     noticeText,
     notices: noticeText
@@ -240,4 +249,31 @@ app.use((err, req, res, next) => {
   db.prepare('UPDATE accounts SET created_by = ? WHERE created_by IS NULL').run(owner.id);
 })();
 
-app.listen(PORT, () => console.log(`${buildShopConfig().name} dang chay tai http://localhost:${PORT}`));
+  const server = app.listen(PORT, () => {
+    console.log(
+      `${buildShopConfig().name} dang chay tai http://localhost:${PORT} (Cloud storage: ${cloud.isEnabled() ? 'ON - Cloudinary' : 'OFF - Local disk'})`
+    );
+  });
+
+  // Dong bo ban sao luu DB cuoi cung len Cloudinary truoc khi Render ngu / khoi dong lai
+  let shuttingDown = false;
+  async function gracefulShutdown(sig) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`[server] Nhan tin hieu ${sig}, dang luu du lieu truoc khi tat...`);
+    try {
+      await db.flushSync();
+    } catch (err) {
+      console.error('[server] Loi flushSync:', err.message);
+    }
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 10000).unref();
+  }
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+}
+
+boot().catch((err) => {
+  console.error('Loi khoi dong server:', err);
+  process.exit(1);
+});

@@ -21,3 +21,9 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_ID
         value: 1033427465994-uv9lvv0cpaujjm49sk3kq36v3c9cd9jl.apps.googleusercontent.com
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATA_KEY
+        generateValue: true
+      - key: CLOUDINARY_URL
+        sync: false

@@ -7,6 +7,7 @@ const fs = require('fs');
 const rateLimit = require('express-rate-limit');
 const { OAuth2Client } = require('google-auth-library');
 const db = require('../lib/db');
+const cloud = require('../lib/cloud');
 const { encrypt, decrypt } = require('../lib/crypto');
 const { flash, requireOwner, csrfCheck } = require('../lib/middleware');
 
@@ -63,12 +64,8 @@ router.use((req, res, next) => {
   next();
 });
 
-function saveMemFile(file) {
-  if (!file || !file.buffer) return null;
-  const ext = MIME_EXT[file.mimetype] || '.jpg';
-  const name = crypto.randomBytes(12).toString('hex') + ext;
-  fs.writeFileSync(path.join(UPLOAD_DIR, name), file.buffer);
-  return name;
+async function saveMemFile(file) {
+  return cloud.saveImageFile(file);
 }
 
 function getUploadedList(req, field) {
@@ -88,18 +85,17 @@ function cleanupUploaded(req) {
 }
 
 function removeImage(name) {
-  if (!name || name.startsWith('/') || name.startsWith('http')) return;
-  const file = path.join(UPLOAD_DIR, path.basename(name));
-  fs.unlink(file, () => {});
+  cloud.removeImage(name);
 }
 
 function dropIfUnused(name) {
-  if (!name || name.startsWith('/') || name.startsWith('http')) return;
+  if (!name || name.startsWith('/')) return;
+  const bannerVal = name.startsWith('http') ? name : '/uploads/' + name;
   const used =
     db.prepare('SELECT 1 FROM account_images WHERE filename = ?').get(name) ||
     db.prepare('SELECT 1 FROM accounts WHERE image = ?').get(name) ||
     db.prepare('SELECT 1 FROM categories WHERE image = ?').get(name) ||
-    db.prepare("SELECT 1 FROM settings WHERE key = 'banner' AND value = ?").get('/uploads/' + name);
+    db.prepare("SELECT 1 FROM settings WHERE key = 'banner' AND value = ?").get(bannerVal);
   if (!used) removeImage(name);
 }
 
@@ -251,7 +247,7 @@ router.get('/categories', (req, res) => {
   res.render('admin/categories', { title: 'Danh mục Free Fire', categories, presets: PRESET_CAT_BANNERS });
 });
 
-router.post('/categories', (req, res) => {
+router.post('/categories', async (req, res) => {
   const name = (req.body.name || '').trim().slice(0, 50);
   const sortOrder = parseInt(req.body.sort_order, 10) || 0;
   const imgFiles = getUploadedList(req, 'images');
@@ -262,20 +258,25 @@ router.post('/categories', (req, res) => {
   } else if (db.prepare('SELECT 1 FROM categories WHERE name = ?').get(name)) {
     flash(req, 'error', 'Danh mục đã tồn tại.');
   } else {
-    const uploaded = imgFiles[0] ? saveMemFile(imgFiles[0]) : null;
-    const image = uploaded || (PRESET_CAT_BANNERS.some((p) => p.url === preset) ? preset : PRESET_CAT_BANNERS[0].url);
-    db.prepare('INSERT INTO categories (name, image, sort_order, created_by) VALUES (?, ?, ?, ?)').run(
-      name,
-      image,
-      sortOrder,
-      req.user.id
-    );
-    flash(req, 'ok', 'Đã thêm danh mục mới.');
+    try {
+      const uploaded = imgFiles[0] ? await saveMemFile(imgFiles[0]) : null;
+      const image = uploaded || (PRESET_CAT_BANNERS.some((p) => p.url === preset) ? preset : PRESET_CAT_BANNERS[0].url);
+      db.prepare('INSERT INTO categories (name, image, sort_order, created_by) VALUES (?, ?, ?, ?)').run(
+        name,
+        image,
+        sortOrder,
+        req.user.id
+      );
+      flash(req, 'ok', 'Đã thêm danh mục mới.');
+    } catch (e) {
+      console.error(e);
+      flash(req, 'error', 'Tải ảnh danh mục thất bại.');
+    }
   }
   res.redirect('/admin/categories');
 });
 
-router.post('/categories/:id/update', (req, res) => {
+router.post('/categories/:id/update', async (req, res) => {
   const cat = db.prepare('SELECT * FROM categories WHERE id = ?').get(req.params.id);
   const imgFiles = getUploadedList(req, 'images');
   if (!cat) return res.redirect('/admin/categories');
@@ -294,7 +295,14 @@ router.post('/categories/:id/update', (req, res) => {
     return res.redirect('/admin/categories');
   }
 
-  const uploaded = imgFiles[0] ? saveMemFile(imgFiles[0]) : null;
+  let uploaded = null;
+  try {
+    uploaded = imgFiles[0] ? await saveMemFile(imgFiles[0]) : null;
+  } catch (e) {
+    console.error(e);
+    flash(req, 'error', 'Tải ảnh danh mục thất bại.');
+    return res.redirect('/admin/categories');
+  }
   let nextImage = cat.image;
   if (uploaded) nextImage = uploaded;
   else if (PRESET_CAT_BANNERS.some((p) => p.url === preset)) nextImage = preset;
@@ -400,7 +408,7 @@ function readForm(req) {
   return { title, price, description, category_id, error };
 }
 
-router.post('/accounts', (req, res) => {
+router.post('/accounts', async (req, res) => {
   const wantsJson = (req.headers.accept || '').includes('application/json');
   const fail = (msg) => {
     if (wantsJson) return res.status(400).json({ ok: false, error: msg });
@@ -421,13 +429,14 @@ router.post('/accounts', (req, res) => {
   const written = [];
   let newId;
   try {
-    const demoFilename = saveMemFile(demoMem);
+    const demoFilename = await saveMemFile(demoMem);
     written.push(demoFilename);
-    const detailNames = detailFiles.map((file) => {
-      const n = saveMemFile(file);
+    const detailNames = [];
+    for (const file of detailFiles) {
+      const n = await saveMemFile(file);
       written.push(n);
-      return n;
-    });
+      detailNames.push(n);
+    }
 
     const insert = db.prepare(
       'INSERT INTO accounts (category_id, created_by, title, description, price, image, login_enc) VALUES (?,?,?,?,?,?,?)'
@@ -451,14 +460,14 @@ router.post('/accounts', (req, res) => {
   res.redirect('/admin/accounts');
 });
 
-router.post('/accounts/:id/detail-image', (req, res) => {
+router.post('/accounts/:id/detail-image', async (req, res) => {
   const acc = db.prepare('SELECT * FROM accounts WHERE id = ?').get(req.params.id);
   if (!acc || acc.status !== 'available') return res.status(403).json({ ok: false, error: 'Không thể thêm ảnh cho acc này.' });
   const file = getUploadedList(req, 'detail_image')[0] || getUploadedList(req, 'detail_images')[0];
   if (!file) return res.status(400).json({ ok: false, error: 'Thiếu file ảnh chi tiết.' });
   let filename;
   try {
-    filename = saveMemFile(file);
+    filename = await saveMemFile(file);
     const maxPos = db.prepare('SELECT COALESCE(MAX(position), -1) m FROM account_images WHERE account_id = ?').get(acc.id).m;
     db.prepare('INSERT INTO account_images (account_id, filename, position) VALUES (?,?,?)').run(acc.id, filename, maxPos + 1);
     return res.json({ ok: true, filename });
@@ -494,7 +503,7 @@ router.get('/accounts/:id/edit', (req, res) => {
   });
 });
 
-router.post('/accounts/:id', (req, res) => {
+router.post('/accounts/:id', async (req, res) => {
   const wantsJson = (req.headers.accept || '').includes('application/json');
   const fail = (msg, redir = '/admin/accounts') => {
     if (wantsJson) return res.status(400).json({ ok: false, error: msg });
@@ -520,13 +529,14 @@ router.post('/accounts/:id', (req, res) => {
   const written = [];
 
   try {
-    const nextDemo = demoFiles[0] ? saveMemFile(demoFiles[0]) : acc.image;
+    const nextDemo = demoFiles[0] ? await saveMemFile(demoFiles[0]) : acc.image;
     if (demoFiles[0]) written.push(nextDemo);
-    const detailNames = detailFiles.map((file) => {
-      const n = saveMemFile(file);
+    const detailNames = [];
+    for (const file of detailFiles) {
+      const n = await saveMemFile(file);
       written.push(n);
-      return n;
-    });
+      detailNames.push(n);
+    }
 
     db.transaction(() => {
       const fresh = db.prepare('SELECT status FROM accounts WHERE id = ?').get(acc.id);
@@ -774,7 +784,7 @@ router.get('/settings', requireOwner, (req, res) => {
   res.render('admin/settings', { title: 'Giao diện & Thông báo', ownerEmail: req.user.email || '' });
 });
 
-router.post('/settings', requireOwner, (req, res) => {
+router.post('/settings', requireOwner, async (req, res) => {
   const fields = [
     ['shop_name', (req.body.shop_name || '').trim().slice(0, 60)],
     ['shop_tagline', (req.body.shop_tagline || '').trim().slice(0, 140)],
@@ -800,9 +810,14 @@ router.post('/settings', requireOwner, (req, res) => {
     }
   }
   const imgFiles = getUploadedList(req, 'images');
-  const uploaded = imgFiles[0] ? saveMemFile(imgFiles[0]) : null;
+  let uploaded = null;
+  try {
+    uploaded = imgFiles[0] ? await saveMemFile(imgFiles[0]) : null;
+  } catch (e) {
+    console.error(e);
+  }
   if (uploaded) {
-    db.setSetting('banner', '/uploads/' + uploaded);
+    db.setSetting('banner', uploaded.startsWith('http') ? uploaded : '/uploads/' + uploaded);
   } else if (req.body.reset_banner === '1') {
     db.setSetting('banner', '');
   }
