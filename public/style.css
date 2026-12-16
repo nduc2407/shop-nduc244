@@ -1653,16 +1653,16 @@ html, body {
    HIEU UNG NANG CAO (HOA ROI, MARQUEE, POPUP, SHINE, GLOW, PULSE)
    ================================================================ */
 
-/* 1. Thanh tien trinh tai trang (Pace-style) */
+/* 1. Thanh tien trinh tai trang (tong bien ngoc) */
 #ff-top-progress {
   position: fixed;
   top: 0;
   left: 0;
   height: 3px;
   width: 0%;
-  background: linear-gradient(90deg, #ff3b30, #facc15, #ec4899, #ff3b30);
+  background: linear-gradient(90deg, #0284c7, #22d3ee, #38bdf8, #0284c7);
   background-size: 200% 100%;
-  box-shadow: 0 0 10px rgba(239, 68, 68, .65);
+  box-shadow: 0 0 10px rgba(34, 211, 238, .75);
   z-index: 100000;
   pointer-events: none;
   transition: width .35s ease, opacity .3s ease;
@@ -1964,38 +1964,24 @@ html, body {
 }
 
 /* ================================================================
-   HIEU UNG GIANG SINH (DAY DEN NOEL, LOGO PHAT SANG, THE CAT LAP LANH)
+   HIEU UNG BIEN NUOC (LOGO, HERO, THE CAT, THE ACC, FOOTER, BOTTOM BAR 5 TAB)
    ================================================================ */
 
-/* 1. Day den Giang Sinh nhap nhay mep tren cung */
-.xmas-lights {
+/* 1. Song nuoc lan toa khi bam/cham man hinh */
+.fx-water-ripple {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  width: 16px;
   height: 16px;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-start;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, .85);
+  box-shadow: 0 0 12px rgba(34, 211, 238, .65);
   pointer-events: none;
-  z-index: 9997;
-  overflow: hidden;
-  border-top: 2px solid rgba(15, 23, 42, .35);
+  z-index: 99998;
+  transform: translate(-50%, -50%) scale(.4);
+  animation: oceanRipple .6s cubic-bezier(.16, 1, .3, 1) forwards;
 }
-.xmas-lights span {
-  position: relative;
-  width: 9px;
-  height: 12px;
-  border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
-  margin-top: 1px;
-  animation: xmasBlink 1.8s ease-in-out infinite;
-}
-.xmas-lights span:nth-child(4n+1) { background: #ef4444; box-shadow: 0 2px 10px #ef4444; animation-delay: 0s; }
-.xmas-lights span:nth-child(4n+2) { background: #facc15; box-shadow: 0 2px 10px #facc15; animation-delay: .45s; }
-.xmas-lights span:nth-child(4n+3) { background: #22c55e; box-shadow: 0 2px 10px #22c55e; animation-delay: .9s; }
-.xmas-lights span:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 10px #38bdf8; animation-delay: 1.35s; }
 
-/* 2. Hieu ung phat sang + quet anh sang + lap lanh cho Logo Shop Acc */
+/* 2. Hieu ung phat sang + quet anh nuoc + chuyen dong nhe cho Logo Shop Acc */
 .ff-brand {
   position: relative;
   overflow: hidden;
@@ -2007,8 +1993,8 @@ html, body {
   height: 46px;
   width: auto;
   display: block;
-  filter: drop-shadow(0 3px 8px rgba(220, 38, 38, .32));
-  animation: xmasLogoGlow 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 3px 10px rgba(14, 165, 233, .38));
+  animation: oceanLogoFloat 3.6s ease-in-out infinite;
 }
 .ff-brand::after {
   content: "";
@@ -2017,26 +2003,24 @@ html, body {
   left: -80%;
   width: 38%;
   height: 150%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .55), transparent);
+  background: linear-gradient(120deg, transparent, rgba(224, 242, 254, .65), transparent);
   transform: skewX(-24deg);
   animation: ffShineSweep 3.8s ease-in-out infinite;
   pointer-events: none;
 }
-.ff-brand:hover {
-  transform: scale(1.04);
-}
+.ff-brand:hover { transform: scale(1.04); }
 .logo-twinkle {
   transform-box: fill-box;
   transform-origin: center;
-  animation: xmasTwinkle 2.2s ease-in-out infinite;
+  animation: oceanTwinkle 2.2s ease-in-out infinite;
 }
 
-/* 3. Hieu ung Giang Sinh tren khung Banner Logo chinh (Hero) */
-.ff-hero-xmas {
+/* 3. Hieu ung Bien Nuoc tren khung Banner Logo chinh (Hero) */
+.ff-hero-ocean {
   position: relative;
-  background: linear-gradient(125deg, #ef4444, #facc15, #38bdf8, #22c55e, #ef4444) !important;
+  background: linear-gradient(125deg, #0284c7, #22d3ee, #38bdf8, #0ea5e9, #7dd3fc, #0284c7) !important;
   background-size: 300% 300% !important;
-  box-shadow: 0 10px 30px rgba(220, 38, 38, .22), 0 0 18px rgba(56, 189, 248, .22);
+  box-shadow: 0 12px 32px rgba(14, 165, 233, .26), 0 0 20px rgba(34, 211, 238, .22);
 }
 .ff-hero-hd {
   position: relative;
@@ -2046,56 +2030,68 @@ html, body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%);
+  background: linear-gradient(115deg, transparent 34%, rgba(224, 242, 254, .34) 50%, transparent 66%);
   transform: translateX(-120%);
-  animation: xmasHeroSheen 5.5s ease-in-out infinite;
+  animation: oceanHeroSheen 5.2s ease-in-out infinite;
   pointer-events: none;
 }
-.hero-xmas-badge {
+.hero-wave-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(186, 230, 253, .45), transparent 72%);
+  pointer-events: none;
+  animation: oceanGlowPulse 3s ease-in-out infinite;
+}
+.hero-ocean-badge {
   position: absolute;
   top: 10px;
   right: 10px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(185, 28, 28, .92), rgba(220, 38, 38, .88));
-  border: 1.5px solid rgba(253, 224, 71, .85);
+  background: linear-gradient(135deg, rgba(2, 132, 199, .92), rgba(6, 182, 212, .9));
+  border: 1.5px solid rgba(186, 230, 253, .9);
   color: #fff;
   font-size: .72rem;
   font-weight: 800;
   letter-spacing: .4px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, .38);
   pointer-events: none;
 }
-.hero-xmas-badge i { animation: xmasSpin 6s linear infinite; color: #bae6fd; }
+.hero-ocean-badge i { color: #e0f2fe; animation: oceanDropBob 2s ease-in-out infinite; }
 .hero-twinkle {
   position: absolute;
-  color: #fff;
-  text-shadow: 0 0 10px #38bdf8, 0 0 16px #fde047;
+  color: #e0f2fe;
+  text-shadow: 0 0 10px #38bdf8, 0 0 18px #ffffff;
   font-size: 16px;
   pointer-events: none;
-  animation: xmasTwinkle 2.4s ease-in-out infinite;
+  animation: oceanTwinkle 2.4s ease-in-out infinite;
 }
 .hero-twinkle.ht1 { top: 12%; left: 6%; animation-delay: 0s; color: #fde047; }
-.hero-twinkle.ht2 { top: 18%; right: 24%; animation-delay: .6s; color: #e0f2fe; }
-.hero-twinkle.ht3 { bottom: 14%; left: 10%; animation-delay: 1.2s; color: #bae6fd; }
-.hero-twinkle.ht4 { bottom: 16%; right: 8%; animation-delay: 1.8s; color: #fde047; }
+.hero-twinkle.ht2 { top: 18%; right: 24%; animation-delay: .6s; color: #bae6fd; }
+.hero-twinkle.ht3 { bottom: 14%; left: 10%; animation-delay: 1.2s; color: #7dd3fc; }
+.hero-twinkle.ht4 { bottom: 16%; right: 8%; animation-delay: 1.8s; color: #ffffff; }
 
-/* 4. Hieu ung cho cac the Danh Muc (Category Cards) */
-.ff-cat-card {
+/* 4. Hieu ung Bien Nuoc tren cac the Danh Muc (Cat) VA the Acc */
+.ff-cat-card,
+.ff-acc-card {
   position: relative;
-  border: 1.5px solid rgba(239, 68, 68, .28);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, .08), 0 0 0 0 rgba(56, 189, 248, 0);
+  border: 1.5px solid rgba(14, 165, 233, .28);
+  box-shadow: 0 8px 22px rgba(2, 132, 199, .1);
 }
-.ff-cat-card::before {
+.ff-cat-card::before,
+.ff-acc-card::before {
   content: "";
   position: absolute;
   inset: -1.5px;
   border-radius: inherit;
   padding: 1.5px;
-  background: linear-gradient(135deg, rgba(239, 68, 68, .7), rgba(250, 204, 21, .75), rgba(56, 189, 248, .75), rgba(34, 197, 94, .65));
+  background: linear-gradient(135deg, rgba(6, 182, 212, .85), rgba(56, 189, 248, .8), rgba(186, 230, 253, .95), rgba(2, 132, 199, .85));
   background-size: 260% 260%;
   animation: ffGradientFlow 5s ease infinite;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -2105,92 +2101,287 @@ html, body {
   opacity: .55;
   transition: opacity .25s ease;
 }
-.ff-cat-card:hover::before { opacity: 1; }
-.ff-cat-card:hover {
+.ff-cat-card:hover::before,
+.ff-acc-card:hover::before { opacity: 1; }
+.ff-cat-card:hover,
+.ff-acc-card:hover {
   transform: translateY(-6px) scale(1.015);
-  box-shadow: 0 16px 32px rgba(220, 38, 38, .22), 0 0 18px rgba(56, 189, 248, .25);
+  box-shadow: 0 16px 32px rgba(2, 132, 199, .24), 0 0 18px rgba(34, 211, 238, .28);
 }
 
-.ff-cat-thumb {
+.ff-cat-thumb,
+.ff-acc-thumb {
   position: relative;
   overflow: hidden;
   display: block;
 }
-/* Anh sang quet qua anh danh muc */
-.ff-cat-thumb::after {
+/* Anh sang mat nuoc quet qua anh danh muc va anh acc */
+.ff-cat-thumb::after,
+.ff-acc-thumb::after {
   content: "";
   position: absolute;
   top: 0;
   left: -100%;
   width: 55%;
   height: 100%;
-  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .38), transparent);
+  background: linear-gradient(120deg, transparent, rgba(224, 242, 254, .42), transparent);
   transform: skewX(-20deg);
-  animation: xmasCatSheen 4.8s ease-in-out infinite;
+  animation: oceanCatSheen 4.8s ease-in-out infinite;
   pointer-events: none;
 }
-.ff-cat-card:nth-child(2n) .ff-cat-thumb::after { animation-delay: 1.2s; }
-.ff-cat-card:nth-child(3n) .ff-cat-thumb::after { animation-delay: 2.4s; }
+.ff-cat-card:nth-child(2n) .ff-cat-thumb::after,
+.ff-acc-card:nth-child(2n) .ff-acc-thumb::after { animation-delay: 1.2s; }
+.ff-cat-card:nth-child(3n) .ff-cat-thumb::after,
+.ff-acc-card:nth-child(3n) .ff-acc-thumb::after { animation-delay: 2.4s; }
 
-/* Bong tuyet nho xoay tren goc moi danh muc */
+/* Giot nuoc ngoc lap lanh tren goc anh danh muc */
 .ff-cat-thumb::before {
-  content: "❄";
+  content: "💧";
   position: absolute;
   top: 9px;
   right: 10px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, .52);
-  border: 1px solid rgba(255, 255, 255, .65);
-  color: #e0f2fe;
-  font-size: 13px;
+  background: rgba(8, 47, 73, .52);
+  border: 1px solid rgba(186, 230, 253, .75);
+  font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  text-shadow: 0 0 8px #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, .55);
   z-index: 2;
   pointer-events: none;
-  animation: xmasSpin 7s linear infinite;
+  animation: oceanDropBob 2.4s ease-in-out infinite;
 }
 
 .ff-cat-stock b {
   display: inline-block;
-  padding: 0 6px;
+  padding: 0 7px;
   border-radius: 999px;
-  background: rgba(239, 68, 68, .12);
-  color: var(--brand, #dc2626);
+  background: rgba(14, 165, 233, .12);
+  color: #0284c7;
+}
+html.dark .ff-cat-stock b { background: rgba(56, 189, 248, .2); color: #7dd3fc; }
+
+/* 5. Footer Song Bien Pro */
+.ff-footer-pro {
+  margin-top: 32px;
+  position: relative;
+  color: #e0f2fe;
+}
+.ff-footer-waves {
+  line-height: 0;
+  overflow: hidden;
+  margin-bottom: -1px;
+}
+.ff-footer-waves svg {
+  width: 100%;
+  height: 46px;
+  display: block;
+}
+.ff-footer-waves .wave-back {
+  fill: rgba(14, 165, 233, .28);
+  animation: oceanWaveSlide 8s ease-in-out infinite alternate;
+}
+.ff-footer-waves .wave-front {
+  fill: #0c4a6e;
+}
+.ff-footer-inner {
+  background: linear-gradient(180deg, #0c4a6e 0%, #082f49 100%);
+  padding: 26px 0 22px;
+}
+.ff-footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.1fr;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(186, 230, 253, .16);
+}
+.ff-footer-script {
+  font-family: 'Lobster', 'Baloo 2', cursive;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  background: linear-gradient(180deg, #ffffff 0%, #fde047 65%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35));
+  margin-bottom: 8px;
+}
+.ff-footer-desc {
+  margin: 0 0 12px;
+  font-size: .88rem;
+  color: #bae6fd;
+  line-height: 1.5;
+}
+.ff-footer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ff-footer-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, .15);
+  border: 1px solid rgba(125, 211, 252, .3);
+  font-size: .78rem;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.ff-footer-pills i { color: #38bdf8; }
+.ff-footer-col h4 {
+  margin: 0 0 10px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.ff-footer-col > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #bae6fd;
+  text-decoration: none;
+  font-size: .88rem;
+  padding: 4px 0;
+  transition: color .18s ease, transform .18s ease;
+}
+.ff-footer-col > a:hover { color: #ffffff; transform: translateX(4px); }
+.ff-footer-col > a i { width: 16px; color: #38bdf8; text-align: center; }
+.ff-footer-contact-note {
+  margin: 0 0 12px;
+  font-size: .86rem;
+  color: #bae6fd;
+  line-height: 1.5;
+}
+.ff-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ff-fbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 700;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.ff-fbtn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, .25); }
+.ff-fbtn-zalo { background: linear-gradient(135deg, #0284c7, #06b6d4); }
+.ff-fbtn-fb { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+.ff-footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  font-size: .82rem;
+  color: #7dd3fc;
 }
 
-@keyframes xmasBlink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .4; transform: scale(.86); }
+/* 6. Thanh cong cu duoi 5 muc (giong app hien dai) */
+.ff-bottom-bar--5 {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: 0;
+  height: 62px;
+  padding: 0 4px;
 }
-@keyframes xmasLogoGlow {
-  0%, 100% { filter: drop-shadow(0 3px 8px rgba(220, 38, 38, .35)); }
-  50% { filter: drop-shadow(0 4px 14px rgba(250, 204, 21, .65)); }
+.bb5-item,
+.bb5-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: var(--muted, #64748b);
+  font-size: .74rem;
+  font-weight: 700;
+  transition: color .18s ease, transform .18s ease;
 }
-@keyframes xmasTwinkle {
+.bb5-item i { font-size: 1.15rem; }
+.bb5-item.active,
+.bb5-item:hover { color: #0284c7; }
+html.dark .bb5-item.active,
+html.dark .bb5-item:hover { color: #38bdf8; }
+.bb5-center {
+  margin-top: -18px;
+  color: #0284c7;
+}
+html.dark .bb5-center { color: #38bdf8; }
+.bb5-plus {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  border: 3px solid var(--card, #ffffff);
+  box-shadow: 0 6px 18px rgba(2, 132, 199, .45);
+  transition: transform .2s ease;
+}
+.bb5-center:hover .bb5-plus { transform: scale(1.08); }
+
+@keyframes oceanRipple {
+  0% { transform: translate(-50%, -50%) scale(.4); opacity: .9; }
+  100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; }
+}
+@keyframes oceanLogoFloat {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 3px 10px rgba(14, 165, 233, .38)); }
+  50% { transform: translateY(-2px); filter: drop-shadow(0 6px 14px rgba(34, 211, 238, .62)); }
+}
+@keyframes oceanTwinkle {
   0%, 100% { opacity: .35; transform: scale(.75); }
-  50% { opacity: 1; transform: scale(1.2); }
+  50% { opacity: 1; transform: scale(1.22); }
 }
-@keyframes xmasSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes oceanDropBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
-@keyframes xmasHeroSheen {
-  0%, 68% { transform: translateX(-120%); }
+@keyframes oceanGlowPulse {
+  0%, 100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+@keyframes oceanWaveSlide {
+  0% { transform: translateX(-12px); }
+  100% { transform: translateX(12px); }
+}
+@keyframes oceanHeroSheen {
+  0%, 66% { transform: translateX(-120%); }
   100% { transform: translateX(130%); }
 }
-@keyframes xmasCatSheen {
+@keyframes oceanCatSheen {
   0%, 66% { left: -100%; }
   100% { left: 150%; }
 }
 
+@media (max-width: 768px) {
+  .ff-footer-grid { grid-template-columns: 1fr; gap: 18px; }
+  .ff-footer-waves svg { height: 32px; }
+  .ff-footer-bottom { justify-content: center; text-align: center; }
+}
 @media (max-width: 640px) {
   .ff-brand .shop-logo--compact { height: 38px; }
-  .hero-xmas-badge { font-size: .64rem; padding: 3px 8px; top: 6px; right: 6px; }
+  .hero-ocean-badge { font-size: .64rem; padding: 3px 8px; top: 6px; right: 6px; }
   .ff-cat-thumb::before { width: 20px; height: 20px; font-size: 11px; top: 7px; right: 8px; }
+  .bb5-plus { width: 42px; height: 42px; font-size: 1.1rem; }
 }
+
 
 

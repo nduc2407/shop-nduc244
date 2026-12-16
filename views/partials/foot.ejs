@@ -1,10 +1,54 @@
 </main>
-<footer class="ff-footer">
-  <div class="wrap">
-    <div>
-      <b><%= shop.name %></b> · <%= shop.tagline %>
+<footer class="ff-footer-pro">
+  <div class="ff-footer-waves" aria-hidden="true">
+    <svg viewBox="0 0 1200 70" preserveAspectRatio="none">
+      <path class="wave-back" d="M0,36 C200,72 400,0 600,36 C800,72 1000,0 1200,36 L1200,70 L0,70 Z"></path>
+      <path class="wave-front" d="M0,44 C220,10 420,76 640,40 C860,6 1040,68 1200,40 L1200,70 L0,70 Z"></path>
+    </svg>
+  </div>
+
+  <div class="ff-footer-inner">
+    <div class="wrap">
+      <div class="ff-footer-grid">
+        <div class="ff-footer-brand">
+          <div class="ff-footer-script"><%= shop.name %></div>
+          <p class="ff-footer-desc"><%= shop.tagline %></p>
+          <div class="ff-footer-pills">
+            <span><i class="fa-solid fa-shield-halved"></i> Uy tín 100%</span>
+            <span><i class="fa-solid fa-gem"></i> Acc xịn giá tốt</span>
+            <span><i class="fa-solid fa-bolt"></i> Tự động 24/7</span>
+            <span><i class="fa-solid fa-headset"></i> Hỗ trợ nhanh</span>
+          </div>
+        </div>
+
+        <div class="ff-footer-col">
+          <h4>Điều hướng nhanh</h4>
+          <a href="/"><i class="fa-solid fa-house"></i> Trang chủ Shop</a>
+          <a href="/#danh-muc"><i class="fa-solid fa-gamepad"></i> Danh mục Acc FF</a>
+          <a href="/gdv"><i class="fa-solid fa-user-shield"></i> Danh sách Giao Dịch Viên</a>
+          <a href="/me/deposit"><i class="fa-solid fa-wallet"></i> Nạp tiền vào tài khoản</a>
+          <a href="/me/orders"><i class="fa-solid fa-receipt"></i> Acc đã mua</a>
+        </div>
+
+        <div class="ff-footer-col">
+          <h4>Liên hệ hỗ trợ 24/7</h4>
+          <p class="ff-footer-contact-note">Mọi giao dịch, thu mua & bảo lãnh acc chỉ thực hiện qua kênh chính chủ bên dưới:</p>
+          <div class="ff-footer-social">
+            <a class="ff-fbtn ff-fbtn-zalo" href="https://zalo.me/<%= shop.zalo.replace(/\D/g, '') %>" target="_blank" rel="noopener">
+              <i class="fa-solid fa-comments"></i> Zalo: <%= shop.zalo %>
+            </a>
+            <a class="ff-fbtn ff-fbtn-fb" href="<%= shop.facebook %>" target="_blank" rel="noopener">
+              <i class="fa-brands fa-facebook-f"></i> Facebook
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="ff-footer-bottom">
+        <span>© <%= new Date().getFullYear() %> <b><%= shop.name %></b> · All rights reserved.</span>
+        <span>Hệ thống bán acc Free Fire tự động & an toàn</span>
+      </div>
     </div>
-    <div><%= shop.contact %></div>
   </div>
 </footer>
 
@@ -32,22 +76,31 @@
   </button>
 </div>
 
-<!-- Thanh cong cu duoi -->
-<nav class="ff-bottom-bar" aria-label="Thanh công cụ dưới">
-  <a class="bb-item" href="/me/deposit">
-    <%- include('icon', { name: 'wallet', size: 30 }) %>
-    <span>Số Dư: <b><%= user && (user.role === 'user' || user.role === 'staff') ? fmt(user.balance) : '0 đ' %></b></span>
+<!-- Thanh cong cu duoi 5 muc (giong app hien dai) -->
+<nav class="ff-bottom-bar ff-bottom-bar--5" aria-label="Thanh công cụ dưới">
+  <a class="bb5-item <%= path === '/' ? 'active' : '' %>" href="/">
+    <i class="fa-solid fa-house"></i>
+    <span>Trang chủ</span>
   </a>
 
-  <a class="bb-center" href="/" title="Trang chủ <%= shop.name %>">
-    <div class="bb-center-ring">
-      <% if (shop.banner) { %><img src="<%= shop.banner %>" alt="<%= shop.name %>"><% } else { %><%- include('logo', { variant: 'emblem' }) %><% } %>
-    </div>
+  <a class="bb5-item" href="/#danh-muc">
+    <i class="fa-solid fa-gamepad"></i>
+    <span>Sản phẩm</span>
   </a>
 
-  <a class="bb-item" href="/gdv">
-    <%- include('icon', { name: 'shield', size: 30 }) %>
+  <a class="bb5-center" href="/me/deposit" title="Nạp tiền">
+    <span class="bb5-plus"><i class="fa-solid fa-plus"></i></span>
+    <span>Nạp tiền</span>
+  </a>
+
+  <a class="bb5-item <%= path.startsWith('/gdv') ? 'active' : '' %>" href="/gdv">
+    <i class="fa-solid fa-user-shield"></i>
     <span>GDV Admin</span>
+  </a>
+
+  <a class="bb5-item <%= path.startsWith('/me') || path.startsWith('/login') ? 'active' : '' %>" href="<%= user && (user.role === 'user' || user.role === 'staff') ? '/me' : (user && user.role === 'admin' ? '/admin' : '/login') %>">
+    <i class="fa-solid fa-user"></i>
+    <span>Tài khoản</span>
   </a>
 </nav>
 
@@ -106,8 +159,8 @@
 <div class="ff-welcome-backdrop" id="ff-welcome-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ff-welcome-title">
   <div class="ff-welcome-modal">
     <div class="ff-welcome-head">
-      <span class="ff-welcome-bell"><i class="fa-solid fa-snowflake"></i></span>
-      <h3 id="ff-welcome-title">🎄 Thông Báo Giáng Sinh</h3>
+      <span class="ff-welcome-bell"><i class="fa-solid fa-bell"></i></span>
+      <h3 id="ff-welcome-title">Thông Báo Mới</h3>
       <button type="button" class="ff-welcome-x" data-close-welcome aria-label="Đóng">&times;</button>
     </div>
     <div class="ff-welcome-body">
@@ -115,17 +168,17 @@
         <p><%= line %></p>
       <% }) %>
       <div class="ff-welcome-highlight">
-        <i class="fa-solid fa-shield-halved"></i> Mọi giao dịch hỗ trợ qua Zalo: <b><%= shop.zalo %></b>
+        <i class="fa-solid fa-shield-halved"></i> Mọi giao dịch qua Zalo: <b><%= shop.zalo %></b>
       </div>
     </div>
     <div class="ff-welcome-foot">
       <a class="btn small" href="https://zalo.me/<%= shop.zalo.replace(/\D/g, '') %>" target="_blank" rel="noopener"><i class="fa-solid fa-comments"></i> Nhắn Zalo ngay</a>
-      <button type="button" class="btn small ghost" data-close-welcome>Đã hiểu</button>
+      <button type="button" class="btn small ghost" data-close-welcome>OK</button>
     </div>
   </div>
 </div>
 <% } %>
 
-<script src="/static/effects.js?v=20261216c" defer></script>
+<script src="/static/effects.js?v=20261216d" defer></script>
 </body>
 </html>

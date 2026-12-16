@@ -7,9 +7,9 @@
   <meta name="description" content="<%= shop.tagline %>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lilita+One&family=Oswald:wght@600;700&family=Rubik+Bubbles&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/static/style.css?v=20261216c">
+  <link rel="stylesheet" href="/static/style.css?v=20261216d">
   <script>
     (function () {
       try {
@@ -23,9 +23,6 @@
 </head>
 <body class="shop-body">
 <div id="ff-top-progress" aria-hidden="true"></div>
-<div class="xmas-lights" aria-hidden="true">
-  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-</div>
 <%- include('svg-defs') %>
 <header class="ff-header-wrap">
   <div class="wrap">
@@ -71,7 +68,7 @@
               <button type="button" class="swatch s-purple" data-color="purple" title="Tím Huyền Thoại"></button>
               <button type="button" class="swatch s-orange" data-color="orange" title="Cam Rực Lửa"></button>
             </div>
-            <button type="button" class="fx-toggle-btn" id="btn-fx-toggle"><i class="fa-solid fa-snowflake"></i> Tắt tuyết rơi</button>
+            <button type="button" class="fx-toggle-btn" id="btn-fx-toggle"><i class="fa-solid fa-water"></i> Tắt hiệu ứng nước</button>
           </div>
         </div>
 
@@ -132,11 +129,11 @@
 </header>
 <div class="wrap">
   <div class="ff-ticker" aria-label="Thông báo chạy">
-    <span class="ff-ticker-badge"><i class="fa-solid fa-snowflake"></i> NOEL</span>
+    <span class="ff-ticker-badge"><i class="fa-solid fa-bell"></i> HOT</span>
     <div class="ff-ticker-track">
       <div class="ff-ticker-inner">
-        <span>🎄 <b>[<%= shop.name.toUpperCase() %>]</b> — Chúc Anh Em Giáng Sinh An Lành ❄️ • Shop hoạt động 24/7 • Giao dịch an toàn qua Zalo: <b><%= shop.zalo %></b> • Uy tín · Tự động · Bảo hành chuẩn &nbsp;&nbsp;❄️&nbsp;&nbsp;</span>
-        <span aria-hidden="true">🎄 <b>[<%= shop.name.toUpperCase() %>]</b> — Chúc Anh Em Giáng Sinh An Lành ❄️ • Shop hoạt động 24/7 • Giao dịch an toàn qua Zalo: <b><%= shop.zalo %></b> • Uy tín · Tự động · Bảo hành chuẩn &nbsp;&nbsp;❄️&nbsp;&nbsp;</span>
+        <span>🌊 <b>[<%= shop.name.toUpperCase() %>]</b> — Shop hoạt động 24/7 • Giao dịch an toàn qua Zalo: <b><%= shop.zalo %></b> • Acc xịn giá tốt · Tự động · Bảo hành chuẩn &nbsp;&nbsp;💧&nbsp;&nbsp;</span>
+        <span aria-hidden="true">🌊 <b>[<%= shop.name.toUpperCase() %>]</b> — Shop hoạt động 24/7 • Giao dịch an toàn qua Zalo: <b><%= shop.zalo %></b> • Acc xịn giá tốt · Tự động · Bảo hành chuẩn &nbsp;&nbsp;💧&nbsp;&nbsp;</span>
       </div>
     </div>
   </div>

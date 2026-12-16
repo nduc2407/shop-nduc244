@@ -1,5 +1,5 @@
 (function () {
-  /* 1. Thanh tien trinh tai trang (Pace-style) */
+  /* 1. Thanh tien trinh tai trang (Pace-style, tong bien ngoc) */
   var bar = document.getElementById('ff-top-progress');
   if (bar) {
     bar.style.width = '72%';
@@ -20,7 +20,7 @@
     });
   }
 
-  /* 2. Hieu ung Giang Sinh: Bong tuyet 6 canh + Hat tuyet + Sao vang roi toan man hinh */
+  /* 2. Hieu ung Bien Nuoc: Bong bong nuoc bay len + Anh sang mat nuoc lap lanh */
   var canvas = document.getElementById('ff-flower-canvas');
   var fxToggle = document.getElementById('btn-fx-toggle');
   var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,21 +29,14 @@
     if (localStorage.getItem('ff_fx') === '0') fxEnabled = false;
   } catch (e) {}
 
-  var snowCtrl = null;
+  var waterCtrl = null;
   if (canvas) {
     var ctx = canvas.getContext('2d');
     var isMobile = window.innerWidth < 640;
-    var SETTINGS = {
-      count: isMobile ? 34 : 56,
-      minSize: 3.5,
-      maxSize: 11.5,
-      speed: 1.0,
-      wind: 0.55,
-    };
-
+    var COUNT = isMobile ? 26 : 42;
     var width = 0;
     var height = 0;
-    var flakes = [];
+    var particles = [];
     var rafId = null;
 
     function resize() {
@@ -55,113 +48,92 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function createFlake(randomY) {
-      var r = Math.random();
-      // 45% bong tuyet 6 canh, 43% hat tuyet mem, 12% sao vang Giang Sinh
-      var kind = r < 0.45 ? 'crystal' : r < 0.88 ? 'dot' : 'star';
-      var size = kind === 'dot'
-        ? 2.2 + Math.random() * 4.2
-        : kind === 'star'
-          ? 5.5 + Math.random() * 5.0
-          : SETTINGS.minSize + 2.5 + Math.random() * (SETTINGS.maxSize - SETTINGS.minSize);
-
+    function createParticle(randomY) {
+      var isGlint = Math.random() < 0.28;
+      var radius = isGlint ? 3.5 + Math.random() * 4.5 : 4 + Math.random() * 11;
       return {
+        kind: isGlint ? 'glint' : 'bubble',
         x: Math.random() * width,
-        y: randomY ? Math.random() * height : -24,
-        size: size,
-        kind: kind,
-        rotation: Math.random() * Math.PI * 2,
-        rotationSpeed: (Math.random() - 0.5) * 0.025,
-        speed: (0.45 + Math.random() * 0.85) * SETTINGS.speed,
-        wind: (Math.random() - 0.5) * SETTINGS.wind,
-        swing: Math.random() * 6,
-        swingSpeed: 0.012 + Math.random() * 0.02,
-        opacity: 0.55 + Math.random() * 0.45,
+        y: randomY ? Math.random() * height : height + radius + 12,
+        r: radius,
+        vy: isGlint ? 0.35 + Math.random() * 0.55 : 0.45 + Math.random() * 0.95,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.015 + Math.random() * 0.025,
+        swayAmp: 0.35 + Math.random() * 0.65,
+        opacity: isGlint ? 0.55 + Math.random() * 0.45 : 0.35 + Math.random() * 0.42,
         twinkle: Math.random() * Math.PI * 2,
       };
     }
 
-    function drawCrystal(s) {
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1, s * 0.13);
-      ctx.lineCap = 'round';
-      ctx.shadowColor = 'rgba(56, 189, 248, 0.85)';
-      ctx.shadowBlur = 6;
+    function drawBubble(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = p.opacity;
 
-      for (var i = 0; i < 6; i++) {
-        ctx.save();
-        ctx.rotate((Math.PI / 3) * i);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -s);
-        // Nhanh phu nho tao hinh bong tuyet sac net
-        ctx.moveTo(0, -s * 0.55);
-        ctx.lineTo(-s * 0.28, -s * 0.78);
-        ctx.moveTo(0, -s * 0.55);
-        ctx.lineTo(s * 0.28, -s * 0.78);
-        ctx.stroke();
-        ctx.restore();
-      }
+      // Vong bong bong trong suot anh xanh bien
+      var grad = ctx.createRadialGradient(-p.r * 0.3, -p.r * 0.3, p.r * 0.1, 0, 0, p.r);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      grad.addColorStop(0.35, 'rgba(186, 230, 253, 0.28)');
+      grad.addColorStop(0.82, 'rgba(14, 165, 233, 0.22)');
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0.65)');
+
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.72)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Diem phan chieu anh sang tren bong bong
+      ctx.beginPath();
+      ctx.ellipse(-p.r * 0.32, -p.r * 0.32, p.r * 0.24, p.r * 0.14, -Math.PI / 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fill();
+      ctx.restore();
     }
 
-    function drawStar(s) {
-      ctx.fillStyle = '#fde047';
-      ctx.shadowColor = 'rgba(250, 204, 21, 0.9)';
-      ctx.shadowBlur = 8;
+    function drawGlint(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      var pulse = 0.45 + 0.55 * Math.sin(p.twinkle);
+      ctx.globalAlpha = p.opacity * pulse;
+      var s = p.r * (0.8 + 0.3 * pulse);
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.95)';
+      ctx.shadowBlur = 9;
       ctx.beginPath();
       for (var i = 0; i < 4; i++) {
         var a = (i * Math.PI) / 2;
         var a2 = a + Math.PI / 4;
         if (i === 0) ctx.moveTo(Math.cos(a) * s, Math.sin(a) * s);
         else ctx.lineTo(Math.cos(a) * s, Math.sin(a) * s);
-        ctx.lineTo(Math.cos(a2) * s * 0.28, Math.sin(a2) * s * 0.28);
+        ctx.lineTo(Math.cos(a2) * s * 0.24, Math.sin(a2) * s * 0.24);
       }
       ctx.closePath();
       ctx.fill();
-    }
-
-    function drawFlake(f) {
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.rotation);
-      var alpha = f.opacity * (0.78 + 0.22 * Math.sin(f.twinkle));
-      ctx.globalAlpha = alpha;
-
-      if (f.kind === 'dot') {
-        var grad = ctx.createRadialGradient(0, 0, 0, 0, 0, f.size);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-        grad.addColorStop(0.55, 'rgba(224, 242, 254, 0.85)');
-        grad.addColorStop(1, 'rgba(186, 230, 253, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(0, 0, f.size, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (f.kind === 'star') {
-        drawStar(f.size);
-      } else {
-        drawCrystal(f.size);
-      }
       ctx.restore();
     }
 
     function tick() {
       ctx.clearRect(0, 0, width, height);
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        f.y += f.speed;
-        f.swing += f.swingSpeed;
-        f.twinkle += 0.05;
-        f.x += f.wind + Math.sin(f.swing) * 0.5;
-        f.rotation += f.rotationSpeed;
+      for (var i = 0; i < particles.length; i++) {
+        var p = particles[i];
+        p.y -= p.vy;
+        p.swayPhase += p.swaySpeed;
+        p.twinkle += 0.06;
+        p.x += Math.sin(p.swayPhase) * p.swayAmp;
 
-        if (f.y > height + 26) {
-          flakes[i] = createFlake(false);
-        } else if (f.x < -26) {
-          f.x = width + 22;
-        } else if (f.x > width + 26) {
-          f.x = -22;
+        if (p.y < -p.r - 16) {
+          particles[i] = createParticle(false);
+        } else if (p.x < -20) {
+          p.x = width + 16;
+        } else if (p.x > width + 20) {
+          p.x = -16;
         }
-        drawFlake(flakes[i]);
+        if (particles[i].kind === 'glint') drawGlint(particles[i]);
+        else drawBubble(particles[i]);
       }
       rafId = requestAnimationFrame(tick);
     }
@@ -170,8 +142,8 @@
       if (rafId || document.hidden || !fxEnabled) return;
       canvas.style.display = 'block';
       resize();
-      if (!flakes.length) {
-        for (var i = 0; i < SETTINGS.count; i++) flakes.push(createFlake(true));
+      if (!particles.length) {
+        for (var i = 0; i < COUNT; i++) particles.push(createParticle(true));
       }
       rafId = requestAnimationFrame(tick);
     }
@@ -196,7 +168,7 @@
       }
     });
 
-    snowCtrl = { start: start, stop: stop };
+    waterCtrl = { start: start, stop: stop };
     if (fxEnabled) start();
     else canvas.style.display = 'none';
   }
@@ -204,8 +176,8 @@
   function updateFxLabel() {
     if (!fxToggle) return;
     fxToggle.innerHTML = fxEnabled
-      ? '<i class="fa-solid fa-snowflake"></i> Tắt tuyết rơi'
-      : '<i class="fa-solid fa-snowflake"></i> Bật tuyết rơi';
+      ? '<i class="fa-solid fa-water"></i> Tắt hiệu ứng nước'
+      : '<i class="fa-solid fa-water"></i> Bật hiệu ứng nước';
   }
   updateFxLabel();
 
@@ -214,32 +186,40 @@
       e.stopPropagation();
       fxEnabled = !fxEnabled;
       try { localStorage.setItem('ff_fx', fxEnabled ? '1' : '0'); } catch (err) {}
-      if (snowCtrl) {
-        if (fxEnabled) snowCtrl.start();
-        else snowCtrl.stop();
+      if (waterCtrl) {
+        if (fxEnabled) waterCtrl.start();
+        else waterCtrl.stop();
       }
       updateFxLabel();
     });
   }
 
-  /* 3. Hat tuyet & sao Giang Sinh ban ra khi cham/click */
+  /* 3. Song nuoc lan toa (Water Ripple) + Bot bien ban ra khi cham/click */
   if (!reducedMotion) {
-    var colors = ['#ffffff', '#38bdf8', '#fde047', '#ef4444', '#bae6fd'];
+    var dropColors = ['#ffffff', '#bae6fd', '#38bdf8', '#22d3ee', '#7dd3fc'];
     document.addEventListener('pointerdown', function (e) {
       if (!fxEnabled) return;
       if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
-      for (var i = 0; i < 7; i++) {
+
+      var ripple = document.createElement('span');
+      ripple.className = 'fx-water-ripple';
+      ripple.style.left = e.clientX + 'px';
+      ripple.style.top = e.clientY + 'px';
+      document.body.appendChild(ripple);
+      setTimeout(function () { ripple.remove(); }, 620);
+
+      for (var i = 0; i < 6; i++) {
         var sp = document.createElement('span');
         sp.className = 'fx-spark';
-        var ang = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.45;
-        var dist = 18 + Math.random() * 22;
+        var ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
+        var dist = 16 + Math.random() * 20;
         sp.style.left = e.clientX + 'px';
         sp.style.top = e.clientY + 'px';
-        sp.style.background = colors[i % colors.length];
+        sp.style.background = dropColors[i % dropColors.length];
         sp.style.setProperty('--tx', (Math.cos(ang) * dist).toFixed(1) + 'px');
         sp.style.setProperty('--ty', (Math.sin(ang) * dist).toFixed(1) + 'px');
         document.body.appendChild(sp);
-        setTimeout((function (el) { return function () { el.remove(); }; })(sp), 540);
+        setTimeout((function (el) { return function () { el.remove(); }; })(sp), 520);
       }
     });
   }
