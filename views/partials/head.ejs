@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Oswald:wght@600;700&family=Rubik+Bubbles&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/static/style.css?v=20261216">
+  <link rel="stylesheet" href="/static/style.css?v=20261216b">
   <script>
     (function () {
       try {
@@ -22,6 +22,7 @@
   </script>
 </head>
 <body class="shop-body">
+<div id="ff-top-progress" aria-hidden="true"></div>
 <%- include('svg-defs') %>
 <header class="ff-header-wrap">
   <div class="wrap">
@@ -67,6 +68,7 @@
               <button type="button" class="swatch s-purple" data-color="purple" title="Tím Huyền Thoại"></button>
               <button type="button" class="swatch s-orange" data-color="orange" title="Cam Rực Lửa"></button>
             </div>
+            <button type="button" class="fx-toggle-btn" id="btn-fx-toggle"><i class="fa-solid fa-sparkles"></i> Tắt hoa rơi</button>
           </div>
         </div>
 
@@ -125,5 +127,16 @@
     </div>
   </div>
 </header>
+<div class="wrap">
+  <div class="ff-ticker" aria-label="Thông báo chạy">
+    <span class="ff-ticker-badge"><i class="fa-solid fa-bullhorn"></i> HOT</span>
+    <div class="ff-ticker-track">
+      <div class="ff-ticker-inner">
+        <span><b>[<%= shop.name.toUpperCase() %>]</b> — Shop hoạt động 24/7 • Giao dịch an toàn qua Zalo: <b><%= shop.zalo %></b> • Uy tín · Tự động · Bảo hành chuẩn &nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+        <span aria-hidden="true"><b>[<%= shop.name.toUpperCase() %>]</b> — Shop hoạt động 24/7 • Giao dịch an toàn qua Zalo: <b><%= shop.zalo %></b> • Uy tín · Tự động · Bảo hành chuẩn &nbsp;&nbsp;✦&nbsp;&nbsp;</span>
+      </div>
+    </div>
+  </div>
+</div>
 <main class="wrap">
   <% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>

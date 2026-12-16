@@ -100,5 +100,32 @@
     }
   })();
 </script>
+<canvas id="ff-flower-canvas" aria-hidden="true"></canvas>
+
+<% if (path === '/') { %>
+<div class="ff-welcome-backdrop" id="ff-welcome-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ff-welcome-title">
+  <div class="ff-welcome-modal">
+    <div class="ff-welcome-head">
+      <span class="ff-welcome-bell"><i class="fa-solid fa-bell"></i></span>
+      <h3 id="ff-welcome-title">Thông Báo Mới</h3>
+      <button type="button" class="ff-welcome-x" data-close-welcome aria-label="Đóng">&times;</button>
+    </div>
+    <div class="ff-welcome-body">
+      <% shop.notices.forEach(function (line) { %>
+        <p><%= line %></p>
+      <% }) %>
+      <div class="ff-welcome-highlight">
+        <i class="fa-solid fa-shield-halved"></i> Mọi giao dịch hỗ trợ qua Zalo: <b><%= shop.zalo %></b>
+      </div>
+    </div>
+    <div class="ff-welcome-foot">
+      <a class="btn small" href="https://zalo.me/<%= shop.zalo.replace(/\D/g, '') %>" target="_blank" rel="noopener"><i class="fa-solid fa-comments"></i> Nhắn Zalo ngay</a>
+      <button type="button" class="btn small ghost" data-close-welcome>Đã hiểu</button>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<script src="/static/effects.js?v=20261216b" defer></script>
 </body>
 </html>
