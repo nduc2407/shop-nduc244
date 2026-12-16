@@ -798,6 +798,7 @@ router.post('/settings', requireOwner, async (req, res) => {
     ['bank_account', (req.body.bank_account || '').trim().slice(0, 30)],
     ['bank_owner', (req.body.bank_owner || '').trim().slice(0, 80)],
     ['google_client_id', (req.body.google_client_id || '').trim().slice(0, 200)],
+    ['google_site_verification', (req.body.google_site_verification || '').trim().slice(0, 120)],
   ];
   for (const [k, v] of fields) {
     db.setSetting(k, v);

@@ -3,8 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title %> · <%= shop.name %></title>
-  <meta name="description" content="<%= shop.tagline %>">
+  <title><%= path === '/' ? (shop.name + ' · Shop Acc Free Fire Uy Tín - Tự Động 24/7') : (title + ' · ' + shop.name) %></title>
+  <meta name="description" content="<%= shop.name %> - <%= shop.tagline %>. Mua bán acc Free Fire uy tín, giá tốt, giao dịch nhanh qua Zalo <%= shop.zalo %>.">
+  <meta name="keywords" content="shop acc nduc244, shop nduc244, nduc244, shop acc free fire, mua acc ff uy tin, shop nick ff, ban acc free fire">
+  <meta name="robots" content="index, follow">
+  <% if (shop.googleVerification) { %><meta name="google-site-verification" content="<%= shop.googleVerification %>"><% } %>
+  <link rel="canonical" href="<%= siteUrl %><%= path === '/' ? '/' : path %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= shop.name %>">
+  <meta property="og:title" content="<%= path === '/' ? (shop.name + ' · Shop Acc Free Fire Uy Tín') : (title + ' · ' + shop.name) %>">
+  <meta property="og:description" content="<%= shop.tagline %> · Liên hệ Zalo <%= shop.zalo %>">
+  <meta property="og:url" content="<%= siteUrl %><%= path === '/' ? '/' : path %>">
+  <meta property="og:image" content="<%= siteUrl %><%= shop.banner && shop.banner.startsWith('/') ? shop.banner : '/static/images/hero-banner-nduc244.jpg?v=3' %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"<%= shop.name %>","alternateName":["Shop Nduc244","Shop Acc Nduc244","Nduc244"],"url":"<%= siteUrl %>/"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&family=Oswald:wght@600;700&display=swap" rel="stylesheet">

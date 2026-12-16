@@ -59,6 +59,7 @@ function buildShopConfig() {
         ? s.banner
         : null,
     googleClientId: (s.google_client_id || process.env.GOOGLE_CLIENT_ID || '').trim(),
+    googleVerification: (s.google_site_verification || process.env.GOOGLE_SITE_VERIFICATION || '').trim(),
     noticeText,
     notices: noticeText
       .split(/\r?\n/)
@@ -153,6 +154,9 @@ app.use((req, res, next) => {
   res.locals.rarity = rarity;
   res.locals.imgUrl = imgUrl;
   res.locals.path = req.path;
+  const proto = (req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim();
+  const host = req.get('host') || 'shopnduc244.onrender.com';
+  res.locals.siteUrl = (process.env.SITE_URL || `${proto}://${host}`).replace(/\/+$/, '');
   res.locals.onlineCount = trackVisitor(req);
   next();
 });
@@ -162,6 +166,51 @@ app.use(csrfToken);
 app.use((req, res, next) => {
   if ((req.path.startsWith('/admin') || req.path.startsWith('/staff')) && req.is('multipart/form-data')) return next();
   csrfCheck(req, res, next);
+});
+
+// SEO: robots.txt & sitemap.xml dong cho Google Search Console
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /staff',
+      'Disallow: /me',
+      'Disallow: /login',
+      `Sitemap: ${res.locals.siteUrl}/sitemap.xml`,
+    ].join('\n')
+  );
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const base = res.locals.siteUrl;
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const urls = [
+    { loc: `${base}/`, priority: '1.0', freq: 'daily' },
+    { loc: `${base}/gdv`, priority: '0.8', freq: 'weekly' },
+  ];
+  const cats = db.prepare('SELECT id FROM categories ORDER BY sort_order ASC, id ASC').all();
+  for (const c of cats) {
+    urls.push({ loc: `${base}/?cat=${c.id}`, priority: '0.8', freq: 'daily' });
+  }
+  const accs = db
+    .prepare("SELECT id, created_at FROM accounts WHERE status = 'available' ORDER BY id DESC LIMIT 500")
+    .all();
+  for (const a of accs) {
+    urls.push({ loc: `${base}/acc/${a.id}`, priority: '0.7', freq: 'weekly', lastmod: (a.created_at || '').slice(0, 10) });
+  }
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls
+      .map(
+        (u) =>
+          `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${esc(u.lastmod)}</lastmod>` : ''}<changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`
+      )
+      .join('\n') +
+    '\n</urlset>';
+  res.type('application/xml').send(xml);
 });
 
 app.use('/admin', require('./routes/admin'));
