@@ -31,14 +31,16 @@
           <span>Nhãn giao dịch (ẩn danh, không ghi tên thật / giá)</span>
           <input type="text" name="customer_name" maxlength="80" placeholder="Mặc định: Khách hàng ẩn danh · Giao dịch thành công">
         </label>
-        <label style="flex:0 0 150px">
-          <span>Đánh giá</span>
-          <select name="rating">
-            <option value="5" selected>★★★★★ (5 sao)</option>
-            <option value="4">★★★★☆ (4 sao)</option>
-            <option value="3">★★★☆☆ (3 sao)</option>
-          </select>
-        </label>
+        <div style="flex:0 0 auto">
+          <span style="display:block;font-size:.86rem;font-weight:700;margin-bottom:5px">Đánh giá sao</span>
+          <input type="hidden" name="rating" id="fb-rating-val" value="5">
+          <div class="ff-star-picker" id="fb-star-picker" role="radiogroup" aria-label="Chọn số sao đánh giá">
+            <% for (let s = 1; s <= 5; s++) { %>
+              <button type="button" class="ff-star-btn on" data-star="<%= s %>" aria-label="<%= s %> sao"><i class="fa-solid fa-star"></i></button>
+            <% } %>
+            <span class="ff-star-score" id="fb-star-score">5/5</span>
+          </div>
+        </div>
       </div>
       <label>
         <span>Nội dung Feedback (tự động ẩn giá tiền, SĐT & email nếu có)</span>
@@ -78,6 +80,23 @@
       var btnReset = document.getElementById('fb-brush-reset');
       var form = document.getElementById('fb-post-form');
       var btn = document.getElementById('fb-submit-btn');
+
+      // Chon so sao truc quan bang nut bam
+      var ratingInp = document.getElementById('fb-rating-val');
+      var ratingScore = document.getElementById('fb-star-score');
+      var starBtns = document.querySelectorAll('#fb-star-picker .ff-star-btn');
+      starBtns.forEach(function (sb) {
+        sb.addEventListener('click', function () {
+          var v = parseInt(sb.getAttribute('data-star'), 10) || 5;
+          if (ratingInp) ratingInp.value = String(v);
+          if (ratingScore) ratingScore.textContent = v + '/5';
+          starBtns.forEach(function (b) {
+            var bv = parseInt(b.getAttribute('data-star'), 10);
+            b.classList.toggle('on', bv <= v);
+          });
+        });
+      });
+
       if (!inp || !canvas) return;
 
       var ctx = canvas.getContext('2d');
@@ -213,7 +232,10 @@
             </div>
           </div>
           <div class="ff-fb-stars" aria-label="<%= fb.rating %> trên 5 sao">
-            <%= '★'.repeat(fb.rating) %><%= '☆'.repeat(5 - fb.rating) %>
+            <% for (let s = 1; s <= 5; s++) { %>
+              <i class="fa-solid fa-star <%= s <= fb.rating ? 'on' : 'off' %>"></i>
+            <% } %>
+            <b><%= fb.rating %>.0</b>
           </div>
         </header>
 
