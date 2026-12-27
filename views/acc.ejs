@@ -59,7 +59,7 @@
     <span class="ff-group-tag"><%= acc.category || 'ACC FREE FIRE' %></span>
     <h1><%= acc.title %></h1>
     <div class="code">
-      Mã số: <b>#<%= acc.id %></b> · Đăng ngày <%= acc.created_at.slice(0, 10) %><br>
+      Mã số: <b>#<%= acc.id %></b> · Đăng ngày <%= fmtTime(acc.created_at, true) %><br>
       Người đăng:
       <a href="/?seller=<%= acc.created_by %>#acc-list">
         <b><%= acc.seller_role === 'admin' ? '👑 ' : '🛡️ ' %><%= acc.seller_name %></b>

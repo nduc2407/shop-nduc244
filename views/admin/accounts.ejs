@@ -49,7 +49,7 @@
         </td>
         <td><%= fmt(a.price) %></td>
         <td><span class="pill <%= a.status %>"><%= a.status === 'sold' ? 'Đã bán' : 'Đang bán' %></span></td>
-        <td><%= a.created_at.slice(0, 10) %></td>
+        <td><%= fmtTime(a.created_at, true) %></td>
         <td>
           <% if (!a.canManage) { %>
             <span class="muted" style="font-size:.82rem">🔒 Của Admin khác</span>

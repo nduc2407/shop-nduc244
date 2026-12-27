@@ -247,7 +247,7 @@
                   <%= fb.author_role === 'admin' ? 'Chủ Shop' : (fb.author_role === 'staff' ? 'Staff' : 'Khách hàng') %>
                 </span>
               </div>
-              <div class="ff-fb-time"><%= fb.created_at.slice(0, 16).replace('T', ' ') %></div>
+              <div class="ff-fb-time"><%= fmtTime(fb.created_at) %></div>
             </div>
           </div>
           <div class="ff-fb-stars" aria-label="<%= fb.rating %> trên 5 sao">

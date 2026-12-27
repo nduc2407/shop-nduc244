@@ -133,6 +133,26 @@ function trackVisitor(req) {
 }
 
 const fmt = (n) => Number(n).toLocaleString('vi-VN') + ' đ';
+const fmtTime = (raw, dateOnly = false) => {
+  if (!raw) return '';
+  const s = String(raw).trim();
+  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s) ? s.replace(' ', 'T') + 'Z' : s;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return s.slice(0, dateOnly ? 10 : 16);
+  const parts = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+    .formatToParts(d)
+    .reduce((acc, p) => ((acc[p.type] = p.value), acc), {});
+  const dateStr = `${parts.day}/${parts.month}/${parts.year}`;
+  return dateOnly ? dateStr : `${parts.hour}:${parts.minute} · ${dateStr}`;
+};
 const rarity = (price) =>
   price >= 10000000
     ? { k: 'legend', label: 'VIP Huyền Thoại' }
@@ -151,6 +171,7 @@ const imgUrl = (img, fallback = '/static/images/acc-showcase.jpg') => {
 app.use((req, res, next) => {
   res.locals.shop = buildShopConfig();
   res.locals.fmt = fmt;
+  res.locals.fmtTime = fmtTime;
   res.locals.rarity = rarity;
   res.locals.imgUrl = imgUrl;
   res.locals.path = req.path;

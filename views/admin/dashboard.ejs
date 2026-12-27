@@ -60,7 +60,7 @@
           <td><%= o.title %></td>
           <% if (isOwner) { %><td><%= o.seller_name %></td><% } %>
           <td><%= fmt(o.price) %></td>
-          <td><%= o.created_at %></td>
+          <td><%= fmtTime(o.created_at) %></td>
         </tr>
       <% }) %>
       </tbody>
