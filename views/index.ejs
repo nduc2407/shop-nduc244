@@ -27,10 +27,11 @@
     </div>
   </section>
 
-  <!-- Thanh Chuyen Tab: Danh Muc Acc vs Danh Sach Giao Dich Vien Admin -->
+  <!-- Thanh Chuyen Tab: Danh Muc Acc vs Bang tin Feedback vs Giao Dich Vien -->
   <nav class="ff-main-tabs" aria-label="Chuyên mục cửa hàng">
-    <a class="ff-tab active" href="/#danh-muc"><%- include('partials/icon', { name: 'gamepad', size: 30 }) %><span>DANH MỤC ACC FF</span></a>
-    <a class="ff-tab" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 30 }) %><span>GIAO DỊCH VIÊN (<%= stats.gdvCount %>)</span></a>
+    <a class="ff-tab active" href="/#danh-muc"><%- include('partials/icon', { name: 'gamepad', size: 28 }) %><span>DANH MỤC ACC</span></a>
+    <a class="ff-tab" href="/feedback"><i class="fa-solid fa-comments fa-ico" style="font-size:18px;color:#0284c7"></i><span>FEEDBACK (<%= stats.feedbackCount %>)</span></a>
+    <a class="ff-tab" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 28 }) %><span>GDV (<%= stats.gdvCount %>)</span></a>
   </nav>
 
   <% if (user && user.role === 'staff') { %>

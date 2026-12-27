@@ -1,10 +1,18 @@
 const express = require('express');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const { OAuth2Client } = require('google-auth-library');
 const db = require('../lib/db');
-const { flash } = require('../lib/middleware');
+const cloud = require('../lib/cloud');
+const { flash, csrfCheck } = require('../lib/middleware');
+
+const fbUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => cb(null, Boolean(cloud.MIME_EXT[file.mimetype])),
+});
 
 const router = express.Router();
 const PER_PAGE = 12;
@@ -95,6 +103,7 @@ router.get('/', (req, res) => {
     gdvCount: db
       .prepare("SELECT COUNT(*) c FROM users WHERE role IN ('admin','staff') AND banned = 0 AND show_gdv = 1")
       .get().c,
+    feedbackCount: db.prepare('SELECT COUNT(*) c FROM feedbacks').get().c,
   };
 
   res.render('index', {
@@ -128,6 +137,94 @@ router.get('/gdv', (req, res) => {
     .all();
 
   res.render('gdv', { title: 'Danh sách Giao Dịch Viên & Admin', gdvs });
+});
+
+/* ---------- Bang tin Feedback (Khach xem, Chu Shop & Staff dang/xoa) ---------- */
+router.get('/feedback', (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const perPage = 12;
+  const total = db.prepare('SELECT COUNT(*) c FROM feedbacks').get().c;
+  const items = db
+    .prepare(
+      `SELECT f.*,
+              COALESCE(NULLIF(u.display_name,''), u.username, 'Chủ Shop') AS author_name,
+              u.role AS author_role,
+              u.avatar AS author_avatar
+       FROM feedbacks f
+       LEFT JOIN users u ON u.id = f.created_by
+       ORDER BY f.id DESC LIMIT ? OFFSET ?`
+    )
+    .all(perPage, (page - 1) * perPage);
+
+  res.render('feedback', {
+    title: 'Bảng tin Feedback',
+    items,
+    total,
+    page,
+    pages: Math.max(1, Math.ceil(total / perPage)),
+  });
+});
+
+router.post(
+  '/feedback',
+  (req, res, next) => {
+    fbUpload.single('image')(req, res, (err) => {
+      if (!err) return next();
+      flash(req, 'error', err.code === 'LIMIT_FILE_SIZE' ? 'Ảnh vượt quá 8MB, vui lòng chọn ảnh nhẹ hơn.' : 'Lỗi tải ảnh lên: ' + err.message);
+      return res.redirect('/feedback');
+    });
+  },
+  csrfCheck,
+  async (req, res) => {
+    if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
+      flash(req, 'error', 'Chỉ Chủ Shop hoặc Staff mới được phép đăng bài lên Bảng tin Feedback.');
+      return res.redirect('/feedback');
+    }
+    const customerName = (req.body.customer_name || '').trim().slice(0, 80);
+    const caption = (req.body.caption || '').trim().slice(0, 2000);
+    const ratingRaw = parseInt(req.body.rating, 10);
+    const rating = Number.isInteger(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : 5;
+
+    if (!caption && !req.file) {
+      flash(req, 'error', 'Vui lòng nhập nội dung feedback hoặc chọn ít nhất 1 ảnh bill/giao dịch.');
+      return res.redirect('/feedback');
+    }
+
+    let imgName = null;
+    try {
+      if (req.file) imgName = await cloud.saveImageFile(req.file);
+      db.prepare('INSERT INTO feedbacks (created_by, customer_name, caption, image, rating) VALUES (?, ?, ?, ?, ?)').run(
+        req.user.id,
+        customerName,
+        caption,
+        imgName,
+        rating
+      );
+      flash(req, 'ok', 'Đã đăng Feedback mới lên bảng tin!');
+    } catch (e) {
+      if (imgName) cloud.removeImage(imgName);
+      console.error('Feedback upload error:', e);
+      flash(req, 'error', 'Đăng feedback thất bại, vui lòng thử lại.');
+    }
+    return res.redirect('/feedback');
+  }
+);
+
+router.post('/feedback/:id/delete', (req, res) => {
+  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
+    flash(req, 'error', 'Bạn không có quyền xoá bài feedback.');
+    return res.redirect('/feedback');
+  }
+  const fb = db.prepare('SELECT * FROM feedbacks WHERE id = ?').get(req.params.id);
+  if (!fb) return res.redirect('/feedback');
+  if (req.user.role !== 'admin' && fb.created_by !== req.user.id) {
+    flash(req, 'error', 'Staff chỉ được xoá bài feedback do chính mình đăng.');
+    return res.redirect('/feedback');
+  }
+  db.prepare('DELETE FROM feedbacks WHERE id = ?').run(fb.id);
+  if (fb.image) cloud.removeImage(fb.image);
+  flash(req, 'ok', 'Đã xoá bài feedback.');
+  return res.redirect('/feedback');
 });
 
 router.get('/acc/:id', (req, res) => {

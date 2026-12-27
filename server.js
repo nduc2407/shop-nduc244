@@ -162,9 +162,9 @@ app.use((req, res, next) => {
 });
 app.use(loadUser);
 app.use(csrfToken);
-// Form upload anh (multipart) o /admin va /staff: multer doc body truoc roi router goi csrfCheck.
+// Form upload anh (multipart) o /admin, /staff va /feedback: multer doc body truoc roi router goi csrfCheck.
 app.use((req, res, next) => {
-  if ((req.path.startsWith('/admin') || req.path.startsWith('/staff')) && req.is('multipart/form-data')) return next();
+  if ((req.path.startsWith('/admin') || req.path.startsWith('/staff') || req.path === '/feedback') && req.is('multipart/form-data')) return next();
   csrfCheck(req, res, next);
 });
 
@@ -188,6 +188,7 @@ app.get('/sitemap.xml', (req, res) => {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const urls = [
     { loc: `${base}/`, priority: '1.0', freq: 'daily' },
+    { loc: `${base}/feedback`, priority: '0.8', freq: 'daily' },
     { loc: `${base}/gdv`, priority: '0.8', freq: 'weekly' },
   ];
   const cats = db.prepare('SELECT id FROM categories ORDER BY sort_order ASC, id ASC').all();

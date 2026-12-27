@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/static/style.css?v=20261227">
+  <link rel="stylesheet" href="/static/style.css?v=20261227b">
   <script>
     (function () {
       try {
@@ -45,6 +45,7 @@
 
       <nav class="ff-desktop-links" aria-label="Điều hướng nhanh">
         <a href="/" class="<%= path === '/' ? 'active' : '' %>">Trang chủ</a>
+        <a href="/feedback" class="<%= path.startsWith('/feedback') ? 'active' : '' %>">Feedback</a>
         <a href="/gdv" class="<%= path === '/gdv' ? 'active' : '' %>">Giao dịch viên</a>
         <a href="/me/deposit" class="<%= path.startsWith('/me/deposit') ? 'active' : '' %>">Nạp tiền</a>
         <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
@@ -116,6 +117,7 @@
       <% } %>
       <div class="drawer-links">
         <a href="/"><%- include('icon', { name: 'home', size: 28 }) %><span>Trang chủ Shop</span></a>
+        <a href="/feedback"><i class="fa-solid fa-comments fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span>Bảng tin Feedback</span></a>
         <a href="/gdv"><%- include('icon', { name: 'shield', size: 28 }) %><span>Danh sách Giao Dịch Viên</span></a>
         <% if (user && user.role === 'staff') { %>
           <a href="/staff/accounts/new" style="color:#0284c7"><i class="fa-solid fa-cloud-arrow-up fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span><b>+ Đăng acc mới (Staff)</b></span></a>

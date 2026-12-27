@@ -3,8 +3,9 @@
 <%- include('partials/hero') %>
 
 <nav class="ff-main-tabs" aria-label="Chuyên mục cửa hàng">
-  <a class="ff-tab" href="/"><%- include('partials/icon', { name: 'gamepad', size: 30 }) %><span>DANH MỤC ACC FF</span></a>
-  <a class="ff-tab active" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 30 }) %><span>GIAO DỊCH VIÊN (<%= gdvs.length %>)</span></a>
+  <a class="ff-tab" href="/"><%- include('partials/icon', { name: 'gamepad', size: 28 }) %><span>DANH MỤC ACC</span></a>
+  <a class="ff-tab" href="/feedback"><i class="fa-solid fa-comments fa-ico" style="font-size:18px;color:#0284c7"></i><span>FEEDBACK</span></a>
+  <a class="ff-tab active" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 28 }) %><span>GDV (<%= gdvs.length %>)</span></a>
 </nav>
 
 <section class="ff-notice-card" style="margin-bottom:20px" aria-label="Cảnh báo chống giả mạo">

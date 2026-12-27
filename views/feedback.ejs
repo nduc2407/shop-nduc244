@@ -1,0 +1,169 @@
+<%- include('partials/head', { title }) %>
+
+<section class="ff-fb-hero card">
+  <div class="ff-fb-hero-left">
+    <span class="ff-group-tag"><i class="fa-solid fa-star"></i> FEEDBACK THỰC TẾ</span>
+    <h1>Bảng Tin Feedback · <%= shop.name %></h1>
+    <p class="muted">Tổng hợp hình ảnh giao dịch thành công, bill chuyển khoản & đánh giá thực tế từ khách hàng đã mua acc tại shop.</p>
+  </div>
+  <div class="ff-fb-hero-stat">
+    <b><%= total %></b>
+    <span>Bài Feedback</span>
+  </div>
+</section>
+
+<nav class="ff-main-tabs" aria-label="Chuyên mục cửa hàng">
+  <a class="ff-tab" href="/#danh-muc"><%- include('partials/icon', { name: 'gamepad', size: 28 }) %><span>DANH MỤC ACC</span></a>
+  <a class="ff-tab active" href="/feedback"><i class="fa-solid fa-comments fa-ico" style="font-size:18px"></i><span>FEEDBACK (<%= total %>)</span></a>
+  <a class="ff-tab" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 28 }) %><span>GDV ADMIN</span></a>
+</nav>
+
+<% if (user && (user.role === 'admin' || user.role === 'staff')) { %>
+  <section class="card ff-fb-composer">
+    <div class="ff-fb-composer-head">
+      <span class="pill approved"><i class="fa-solid fa-pen-to-square"></i> ĐĂNG FEEDBACK MỚI</span>
+      <span class="muted" style="font-size:.84rem">Đăng với tư cách: <b><%= user.role === 'admin' ? '👑 ' : '🛡️ ' %><%= user.display_name || user.username %></b></span>
+    </div>
+    <form method="post" action="/feedback" enctype="multipart/form-data" class="ff-fb-form" id="fb-post-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="ff-fb-form-row">
+        <label style="flex:1;min-width:180px">
+          <span>Tên khách / Mã giao dịch (tùy chọn)</span>
+          <input type="text" name="customer_name" maxlength="80" placeholder="Ví dụ: Khách Anh Tuấn · Mua MS001">
+        </label>
+        <label style="flex:0 0 150px">
+          <span>Đánh giá</span>
+          <select name="rating">
+            <option value="5" selected>★★★★★ (5 sao)</option>
+            <option value="4">★★★★☆ (4 sao)</option>
+            <option value="3">★★★☆☆ (3 sao)</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        <span>Nội dung Feedback / Lời cảm ơn</span>
+        <textarea name="caption" rows="3" maxlength="2000" placeholder="Ví dụ: Giao dịch thành công acc MS001 14 triệu cho anh khách siêu uy tín, cảm ơn anh em đã tin tưởng Shop Acc Nduc244!"></textarea>
+      </label>
+      <div class="ff-fb-upload-row">
+        <label class="ff-fb-file-label">
+          <i class="fa-solid fa-image"></i>
+          <span id="fb-file-name">Chọn ảnh bill / ảnh feedback (không bắt buộc)</span>
+          <input type="file" name="image" id="fb-image-input" accept="image/*" hidden>
+        </label>
+        <button type="submit" class="btn" id="fb-submit-btn"><i class="fa-solid fa-paper-plane"></i> Đăng lên bảng tin</button>
+      </div>
+      <div id="fb-preview-wrap" hidden style="margin-top:10px">
+        <img id="fb-preview-img" src="" alt="Xem trước ảnh feedback" style="max-height:260px;border-radius:12px;border:1px solid var(--line);display:block">
+      </div>
+    </form>
+  </section>
+  <script>
+    (function () {
+      var inp = document.getElementById('fb-image-input');
+      var lbl = document.getElementById('fb-file-name');
+      var wrap = document.getElementById('fb-preview-wrap');
+      var img = document.getElementById('fb-preview-img');
+      var form = document.getElementById('fb-post-form');
+      var btn = document.getElementById('fb-submit-btn');
+      if (inp) {
+        inp.addEventListener('change', function () {
+          var f = inp.files && inp.files[0];
+          if (!f) {
+            lbl.textContent = 'Chọn ảnh bill / ảnh feedback (không bắt buộc)';
+            wrap.hidden = true;
+            return;
+          }
+          lbl.textContent = 'Đã chọn: ' + f.name;
+          img.src = URL.createObjectURL(f);
+          wrap.hidden = false;
+        });
+      }
+      if (form && btn) {
+        form.addEventListener('submit', function () {
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang đăng...';
+        });
+      }
+    })();
+  </script>
+<% } %>
+
+<% if (!items.length) { %>
+  <div class="card empty" style="margin-top:14px">
+    <b>Chưa có bài Feedback nào trên bảng tin</b>
+    <span class="muted">Chủ Shop và Staff sẽ sớm cập nhật các giao dịch uy tín mới nhất tại đây!</span>
+  </div>
+<% } else { %>
+  <div class="ff-fb-grid">
+    <% items.forEach(function (fb) { %>
+      <% const canDel = user && (user.role === 'admin' || (user.role === 'staff' && fb.created_by === user.id)); %>
+      <% const fbShareUrl = siteUrl + '/feedback#fb-' + fb.id; %>
+      <% const fbShareTitle = 'Feedback #' + fb.id + ' · ' + shop.name; %>
+      <article class="card ff-fb-card" id="fb-<%= fb.id %>">
+        <header class="ff-fb-card-head">
+          <div class="ff-fb-author">
+            <% if (fb.author_avatar) { %>
+              <img class="ff-fb-avatar" src="<%= fb.author_avatar %>" alt="" referrerpolicy="no-referrer">
+            <% } else { %>
+              <span class="ff-fb-avatar-ico"><%= fb.author_role === 'admin' ? '👑' : '🛡️' %></span>
+            <% } %>
+            <div>
+              <div class="ff-fb-author-name">
+                <b><%= fb.author_name %></b>
+                <span class="pill <%= fb.author_role === 'admin' ? 'approved' : 'pending' %>" style="font-size:.68rem;padding:2px 7px">
+                  <%= fb.author_role === 'admin' ? 'Chủ Shop' : 'Staff' %>
+                </span>
+              </div>
+              <div class="ff-fb-time"><%= fb.created_at.slice(0, 16).replace('T', ' ') %></div>
+            </div>
+          </div>
+          <div class="ff-fb-stars" aria-label="<%= fb.rating %> trên 5 sao">
+            <%= '★'.repeat(fb.rating) %><%= '☆'.repeat(5 - fb.rating) %>
+          </div>
+        </header>
+
+        <% if (fb.customer_name) { %>
+          <div class="ff-fb-customer"><i class="fa-solid fa-circle-check"></i> <%= fb.customer_name %></div>
+        <% } %>
+
+        <% if (fb.caption) { %>
+          <div class="ff-fb-caption"><%= fb.caption %></div>
+        <% } %>
+
+        <% if (fb.image) { %>
+          <a class="ff-fb-img-wrap" href="<%= imgUrl(fb.image) %>" target="_blank" rel="noopener" title="Bấm để xem ảnh phóng to">
+            <img loading="lazy" src="<%= imgUrl(fb.image) %>" alt="Feedback #<%= fb.id %> - <%= shop.name %>">
+          </a>
+        <% } %>
+
+        <footer class="ff-fb-card-foot">
+          <button
+            type="button"
+            class="ff-fb-act-btn"
+            data-share-trigger
+            data-share-url="<%= fbShareUrl %>"
+            data-share-title="<%= fbShareTitle %>"
+            data-share-text="Xem Feedback giao dịch uy tín tại <%= shop.name %>:"
+          ><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>
+
+          <% if (canDel) { %>
+            <form method="post" action="/feedback/<%= fb.id %>/delete" onsubmit="return confirm('Xoá bài Feedback #<%= fb.id %> này?')" style="margin:0">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="ff-fb-act-btn danger"><i class="fa-solid fa-trash"></i> Xoá</button>
+            </form>
+          <% } %>
+        </footer>
+      </article>
+    <% }) %>
+  </div>
+
+  <% if (pages > 1) { %>
+    <nav class="pager" aria-label="Phân trang bảng tin">
+      <% for (let i = 1; i <= pages; i++) { %>
+        <a class="<%= i === page ? 'on' : '' %>" href="/feedback?page=<%= i %>"><%= i %></a>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<%- include('partials/foot') %>
