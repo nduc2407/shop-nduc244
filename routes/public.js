@@ -140,6 +140,19 @@ router.get('/gdv', (req, res) => {
 });
 
 /* ---------- Bang tin Feedback (Khach xem, Chu Shop & Staff dang/xoa) ---------- */
+function sanitizeFeedbackText(str) {
+  if (!str) return '';
+  return String(str)
+    // Che email nguoi mua
+    .replace(/\b([a-zA-Z0-9._%+-])[a-zA-Z0-9._%+-]*@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1***@$2')
+    // Che SDT (9-11 so)
+    .replace(/\b(0|\+?84)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}\b/g, '[đã ẩn SĐT]')
+    // Che gia tien: 14.000.000đ, 500,000 vnd, 14tr, 14 triệu, 450k, 5m, 2.5m
+    .replace(/\b\d{1,3}(?:[.,]\d{3})+\s*(?:đ|d|vnd|vnđ)?\b/gi, '[đã ẩn giá]')
+    .replace(/\b\d+(?:[.,]\d+)?\s*(?:triệu|trieu|tr|củ|cu|m|k|nghìn|nghin|đ|vnd|vnđ)\b/gi, '[đã ẩn giá]')
+    .trim();
+}
+
 router.get('/feedback', (req, res) => {
   const page = Math.max(1, parseInt(req.query.page, 10) || 1);
   const perPage = 12;
@@ -154,7 +167,12 @@ router.get('/feedback', (req, res) => {
        LEFT JOIN users u ON u.id = f.created_by
        ORDER BY f.id DESC LIMIT ? OFFSET ?`
     )
-    .all(perPage, (page - 1) * perPage);
+    .all(perPage, (page - 1) * perPage)
+    .map((f) => ({
+      ...f,
+      customer_name: sanitizeFeedbackText(f.customer_name) || 'Khách hàng ẩn danh',
+      caption: sanitizeFeedbackText(f.caption),
+    }));
 
   res.render('feedback', {
     title: 'Bảng tin Feedback',
@@ -180,8 +198,8 @@ router.post(
       flash(req, 'error', 'Chỉ Chủ Shop hoặc Staff mới được phép đăng bài lên Bảng tin Feedback.');
       return res.redirect('/feedback');
     }
-    const customerName = (req.body.customer_name || '').trim().slice(0, 80);
-    const caption = (req.body.caption || '').trim().slice(0, 2000);
+    const customerName = sanitizeFeedbackText((req.body.customer_name || '').trim().slice(0, 80)) || 'Khách hàng ẩn danh';
+    const caption = sanitizeFeedbackText((req.body.caption || '').trim().slice(0, 2000));
     const ratingRaw = parseInt(req.body.rating, 10);
     const rating = Number.isInteger(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : 5;
 

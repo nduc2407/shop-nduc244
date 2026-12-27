@@ -2,9 +2,9 @@
 
 <section class="ff-fb-hero card">
   <div class="ff-fb-hero-left">
-    <span class="ff-group-tag"><i class="fa-solid fa-star"></i> FEEDBACK THỰC TẾ</span>
+    <span class="ff-group-tag"><i class="fa-solid fa-shield-halved"></i> FEEDBACK BẢO MẬT 100%</span>
     <h1>Bảng Tin Feedback · <%= shop.name %></h1>
-    <p class="muted">Tổng hợp hình ảnh giao dịch thành công, bill chuyển khoản & đánh giá thực tế từ khách hàng đã mua acc tại shop.</p>
+    <p class="muted">Tổng hợp giao dịch thành công & đánh giá thực tế tại shop. <b>Mọi giá tiền và thông tin cá nhân người mua đều được che ẩn tuyệt đối.</b></p>
   </div>
   <div class="ff-fb-hero-stat">
     <b><%= total %></b>
@@ -22,14 +22,14 @@
   <section class="card ff-fb-composer">
     <div class="ff-fb-composer-head">
       <span class="pill approved"><i class="fa-solid fa-pen-to-square"></i> ĐĂNG FEEDBACK MỚI</span>
-      <span class="muted" style="font-size:.84rem">Đăng với tư cách: <b><%= user.role === 'admin' ? '👑 ' : '🛡️ ' %><%= user.display_name || user.username %></b></span>
+      <span class="muted" style="font-size:.84rem">Đăng bởi: <b><%= user.role === 'admin' ? '👑 ' : '🛡️ ' %><%= user.display_name || user.username %></b></span>
     </div>
     <form method="post" action="/feedback" enctype="multipart/form-data" class="ff-fb-form" id="fb-post-form">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <div class="ff-fb-form-row">
         <label style="flex:1;min-width:180px">
-          <span>Tên khách / Mã giao dịch (tùy chọn)</span>
-          <input type="text" name="customer_name" maxlength="80" placeholder="Ví dụ: Khách Anh Tuấn · Mua MS001">
+          <span>Nhãn giao dịch (ẩn danh, không ghi tên thật / giá)</span>
+          <input type="text" name="customer_name" maxlength="80" placeholder="Mặc định: Khách hàng ẩn danh · Giao dịch thành công">
         </label>
         <label style="flex:0 0 150px">
           <span>Đánh giá</span>
@@ -41,19 +41,30 @@
         </label>
       </div>
       <label>
-        <span>Nội dung Feedback / Lời cảm ơn</span>
-        <textarea name="caption" rows="3" maxlength="2000" placeholder="Ví dụ: Giao dịch thành công acc MS001 14 triệu cho anh khách siêu uy tín, cảm ơn anh em đã tin tưởng Shop Acc Nduc244!"></textarea>
+        <span>Nội dung Feedback (tự động ẩn giá tiền, SĐT & email nếu có)</span>
+        <textarea name="caption" rows="3" maxlength="2000" placeholder="Ví dụ: Giao dịch thành công nhanh gọn, cảm ơn anh em đã tin tưởng ủng hộ Shop Acc Nduc244!"></textarea>
       </label>
       <div class="ff-fb-upload-row">
         <label class="ff-fb-file-label">
           <i class="fa-solid fa-image"></i>
-          <span id="fb-file-name">Chọn ảnh bill / ảnh feedback (không bắt buộc)</span>
+          <span id="fb-file-name">Chọn ảnh feedback / bill (có cọ che giá & tên ngay bên dưới)</span>
           <input type="file" name="image" id="fb-image-input" accept="image/*" hidden>
         </label>
         <button type="submit" class="btn" id="fb-submit-btn"><i class="fa-solid fa-paper-plane"></i> Đăng lên bảng tin</button>
       </div>
-      <div id="fb-preview-wrap" hidden style="margin-top:10px">
-        <img id="fb-preview-img" src="" alt="Xem trước ảnh feedback" style="max-height:260px;border-radius:12px;border:1px solid var(--line);display:block">
+
+      <!-- Cong cu quet che gia tien & thong tin nguoi mua truc tiep tren anh truoc khi up -->
+      <div id="fb-preview-wrap" hidden style="margin-top:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.3)">
+          <span style="font-size:.82rem;font-weight:700;color:#0284c7">
+            <i class="fa-solid fa-highlighter"></i> Dùng ngón tay / chuột quẹt lên ảnh để che giá tiền & tên người mua
+          </span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn small ghost" id="fb-brush-undo"><i class="fa-solid fa-rotate-left"></i> Hoàn tác</button>
+            <button type="button" class="btn small ghost" id="fb-brush-reset"><i class="fa-solid fa-eraser"></i> Xoá hết nét che</button>
+          </div>
+        </div>
+        <canvas id="fb-mask-canvas" style="width:100%;max-width:520px;border-radius:12px;border:1.5px solid var(--line);display:block;touch-action:none;cursor:crosshair"></canvas>
       </div>
     </form>
   </section>
@@ -62,28 +73,112 @@
       var inp = document.getElementById('fb-image-input');
       var lbl = document.getElementById('fb-file-name');
       var wrap = document.getElementById('fb-preview-wrap');
-      var img = document.getElementById('fb-preview-img');
+      var canvas = document.getElementById('fb-mask-canvas');
+      var btnUndo = document.getElementById('fb-brush-undo');
+      var btnReset = document.getElementById('fb-brush-reset');
       var form = document.getElementById('fb-post-form');
       var btn = document.getElementById('fb-submit-btn');
-      if (inp) {
-        inp.addEventListener('change', function () {
-          var f = inp.files && inp.files[0];
-          if (!f) {
-            lbl.textContent = 'Chọn ảnh bill / ảnh feedback (không bắt buộc)';
-            wrap.hidden = true;
-            return;
-          }
-          lbl.textContent = 'Đã chọn: ' + f.name;
-          img.src = URL.createObjectURL(f);
-          wrap.hidden = false;
-        });
+      if (!inp || !canvas) return;
+
+      var ctx = canvas.getContext('2d');
+      var baseImg = null;
+      var strokes = [];
+      var drawing = false;
+      var currentStroke = null;
+
+      function redraw() {
+        if (!baseImg) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        var brushWidth = Math.max(18, Math.round(canvas.width * 0.045));
+        for (var i = 0; i < strokes.length; i++) {
+          var pts = strokes[i];
+          if (!pts.length) continue;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = brushWidth;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
+          if (pts.length === 1) ctx.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);
+          ctx.stroke();
+        }
       }
-      if (form && btn) {
-        form.addEventListener('submit', function () {
+
+      function getPos(e) {
+        var r = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) * (canvas.width / r.width),
+          y: (e.clientY - r.top) * (canvas.height / r.height),
+        };
+      }
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (!baseImg) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        drawing = true;
+        currentStroke = [getPos(e)];
+        strokes.push(currentStroke);
+        redraw();
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!drawing || !currentStroke) return;
+        e.preventDefault();
+        currentStroke.push(getPos(e));
+        redraw();
+      });
+      function endDraw() { drawing = false; currentStroke = null; }
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+
+      if (btnUndo) btnUndo.addEventListener('click', function () { strokes.pop(); redraw(); });
+      if (btnReset) btnReset.addEventListener('click', function () { strokes = []; redraw(); });
+
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0];
+        if (!f) {
+          lbl.textContent = 'Chọn ảnh feedback / bill (có cọ che giá & tên ngay bên dưới)';
+          wrap.hidden = true;
+          baseImg = null;
+          strokes = [];
+          return;
+        }
+        lbl.textContent = 'Đã chọn: ' + f.name;
+        var img = new Image();
+        img.onload = function () {
+          var maxW = 1400;
+          var scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          baseImg = img;
+          strokes = [];
+          wrap.hidden = false;
+          redraw();
+        };
+        img.src = URL.createObjectURL(f);
+      });
+
+      form.addEventListener('submit', function (e) {
+        if (baseImg && !form.dataset.ready) {
+          e.preventDefault();
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang bảo mật & đăng...';
+          canvas.toBlob(function (blob) {
+            if (blob && typeof DataTransfer !== 'undefined') {
+              var dt = new DataTransfer();
+              dt.items.add(new File([blob], 'feedback-masked.jpg', { type: 'image/jpeg' }));
+              inp.files = dt.files;
+            }
+            form.dataset.ready = '1';
+            form.submit();
+          }, 'image/jpeg', 0.88);
+        } else {
           btn.disabled = true;
           btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang đăng...';
-        });
-      }
+        }
+      });
     })();
   </script>
 <% } %>
@@ -122,9 +217,9 @@
           </div>
         </header>
 
-        <% if (fb.customer_name) { %>
-          <div class="ff-fb-customer"><i class="fa-solid fa-circle-check"></i> <%= fb.customer_name %></div>
-        <% } %>
+        <div class="ff-fb-customer">
+          <i class="fa-solid fa-user-shield"></i> <%= fb.customer_name || 'Khách hàng ẩn danh' %> · Đã bảo mật thông tin
+        </div>
 
         <% if (fb.caption) { %>
           <div class="ff-fb-caption"><%= fb.caption %></div>
