@@ -18,7 +18,14 @@
   <a class="ff-tab" href="/gdv"><%- include('partials/icon', { name: 'shield', size: 28 }) %><span>GDV ADMIN</span></a>
 </nav>
 
-<% if (user && (user.role === 'admin' || user.role === 'staff')) { %>
+<% if (!user) { %>
+  <section class="card ff-fb-composer" style="text-align:center">
+    <span class="pill approved" style="margin-bottom:8px"><i class="fa-brands fa-google"></i> ĐĂNG NHẬP GOOGLE</span>
+    <h2 style="margin:6px 0 6px;font-size:1.2rem">Đăng nhập bằng Google để tham gia Bảng tin Feedback</h2>
+    <p class="muted" style="margin:0 0 14px;font-size:.9rem">Đăng nhập 1 chạm bằng tài khoản Google. Nếu bạn là <b>Chủ Shop / Staff</b>, khung đăng bài Feedback sẽ tự động mở ngay sau khi đăng nhập.</p>
+    <%- include('partials/google-btn', { gText: 'signin_with', redirectTo: '/feedback' }) %>
+  </section>
+<% } else if (user && (user.role === 'admin' || user.role === 'staff')) { %>
   <section class="card ff-fb-composer">
     <div class="ff-fb-composer-head">
       <span class="pill approved"><i class="fa-solid fa-pen-to-square"></i> ĐĂNG FEEDBACK MỚI</span>
