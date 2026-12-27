@@ -4,7 +4,7 @@
   <div class="ff-fb-hero-left">
     <span class="ff-group-tag"><i class="fa-solid fa-shield-halved"></i> FEEDBACK BẢO MẬT 100%</span>
     <h1>Bảng Tin Feedback · <%= shop.name %></h1>
-    <p class="muted">Tổng hợp giao dịch thành công & đánh giá thực tế tại shop. <b>Mọi giá tiền và thông tin cá nhân người mua đều được che ẩn tuyệt đối.</b></p>
+    <p class="muted">Tổng hợp giao dịch thành công & đánh giá thực tế tại shop. <b>Mọi thông tin riêng tư của khách hàng đều được bảo mật ẩn danh 100%.</b></p>
   </div>
   <div class="ff-fb-hero-stat">
     <b><%= total %></b>
@@ -28,7 +28,7 @@
       <input type="hidden" name="_csrf" value="<%= csrf %>">
       <div class="ff-fb-form-row">
         <label style="flex:1;min-width:180px">
-          <span>Nhãn giao dịch (ẩn danh, không ghi tên thật / giá)</span>
+          <span>Nhãn giao dịch (ẩn danh)</span>
           <input type="text" name="customer_name" maxlength="80" placeholder="Mặc định: Khách hàng ẩn danh · Giao dịch thành công">
         </label>
         <div style="flex:0 0 auto">
@@ -43,23 +43,23 @@
         </div>
       </div>
       <label>
-        <span>Nội dung Feedback (tự động ẩn giá tiền, SĐT & email nếu có)</span>
+        <span>Nội dung Feedback</span>
         <textarea name="caption" rows="3" maxlength="2000" placeholder="Ví dụ: Giao dịch thành công nhanh gọn, cảm ơn anh em đã tin tưởng ủng hộ Shop Acc Nduc244!"></textarea>
       </label>
       <div class="ff-fb-upload-row">
         <label class="ff-fb-file-label">
           <i class="fa-solid fa-image"></i>
-          <span id="fb-file-name">Chọn ảnh feedback / bill (có cọ che giá & tên ngay bên dưới)</span>
+          <span id="fb-file-name">Chọn ảnh feedback (có cọ che thông tin ngay bên dưới)</span>
           <input type="file" name="image" id="fb-image-input" accept="image/*" hidden>
         </label>
         <button type="submit" class="btn" id="fb-submit-btn"><i class="fa-solid fa-paper-plane"></i> Đăng lên bảng tin</button>
       </div>
 
-      <!-- Cong cu quet che gia tien & thong tin nguoi mua truc tiep tren anh truoc khi up -->
+      <!-- Cong cu quet che thong tin rieng tu truc tiep tren anh truoc khi up -->
       <div id="fb-preview-wrap" hidden style="margin-top:8px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.3)">
           <span style="font-size:.82rem;font-weight:700;color:#0284c7">
-            <i class="fa-solid fa-highlighter"></i> Dùng ngón tay / chuột quẹt lên ảnh để che giá tiền & tên người mua
+            <i class="fa-solid fa-highlighter"></i> Dùng ngón tay / chuột quẹt lên ảnh để che vùng thông tin cần bảo mật
           </span>
           <div style="display:flex;gap:6px">
             <button type="button" class="btn small ghost" id="fb-brush-undo"><i class="fa-solid fa-rotate-left"></i> Hoàn tác</button>
@@ -158,7 +158,7 @@
       inp.addEventListener('change', function () {
         var f = inp.files && inp.files[0];
         if (!f) {
-          lbl.textContent = 'Chọn ảnh feedback / bill (có cọ che giá & tên ngay bên dưới)';
+          lbl.textContent = 'Chọn ảnh feedback (có cọ che thông tin ngay bên dưới)';
           wrap.hidden = true;
           baseImg = null;
           strokes = [];

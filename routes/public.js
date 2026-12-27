@@ -143,13 +143,15 @@ router.get('/gdv', (req, res) => {
 function sanitizeFeedbackText(str) {
   if (!str) return '';
   return String(str)
-    // Che email nguoi mua
-    .replace(/\b([a-zA-Z0-9._%+-])[a-zA-Z0-9._%+-]*@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '$1***@$2')
+    // Che email
+    .replace(/\b([a-zA-Z0-9._%+-])[a-zA-Z0-9._%+-]*@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g, '***')
     // Che SDT (9-11 so)
-    .replace(/\b(0|\+?84)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}\b/g, '[đã ẩn SĐT]')
-    // Che gia tien: 14.000.000đ, 500,000 vnd, 14tr, 14 triệu, 450k, 5m, 2.5m
-    .replace(/\b\d{1,3}(?:[.,]\d{3})+\s*(?:đ|d|vnd|vnđ)?\b/gi, '[đã ẩn giá]')
-    .replace(/\b\d+(?:[.,]\d+)?\s*(?:triệu|trieu|tr|củ|cu|m|k|nghìn|nghin|đ|vnd|vnđ)\b/gi, '[đã ẩn giá]')
+    .replace(/\b(0|\+?84)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}\b/g, '***')
+    // Che so tien / gia tri giao dich
+    .replace(/\b\d{1,3}(?:[.,]\d{3})+\s*(?:đ|d|vnd|vnđ)?\b/gi, '***')
+    .replace(/\b\d+(?:[.,]\d+)?\s*(?:triệu|trieu|tr|củ|cu|m|k|nghìn|nghin|đ|vnd|vnđ)\b/gi, '***')
+    // Bo cac tu nhay cam nhu tien, stk, chuyen khoan
+    .replace(/\b(?:giá\s*tiền|số\s*tiền|tiền|chuyển\s*khoản|số\s*tài\s*khoản|stk|bank|bill)\b/gi, '***')
     .trim();
 }
 
@@ -204,7 +206,7 @@ router.post(
     const rating = Number.isInteger(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5 ? ratingRaw : 5;
 
     if (!caption && !req.file) {
-      flash(req, 'error', 'Vui lòng nhập nội dung feedback hoặc chọn ít nhất 1 ảnh bill/giao dịch.');
+      flash(req, 'error', 'Vui lòng nhập nội dung feedback hoặc chọn ít nhất 1 ảnh.');
       return res.redirect('/feedback');
     }
 
