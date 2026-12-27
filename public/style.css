@@ -2819,5 +2819,49 @@ html.dark .ff-fb-customer { color: #34d399; }
   .ff-fb-hero-stat b { font-size: 1.25rem; }
 }
 
+/* Nut Check Link Bao Hiem Admin Checkscam trong khung Thong bao */
+.ff-checkscam-cta {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #059669, #10b981, #047857);
+  border: 1.5px solid rgba(167, 243, 208, .75);
+  color: #ffffff !important;
+  font-weight: 800;
+  font-size: .96rem;
+  letter-spacing: .3px;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(5, 150, 105, .32);
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+.ff-checkscam-cta:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 26px rgba(5, 150, 105, .42);
+}
+.ff-checkscam-cta::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -75%;
+  width: 45%;
+  height: 160%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .4), transparent);
+  transform: skewX(-22deg);
+  animation: ffShineSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .ff-checkscam-cta { font-size: .86rem; padding: 10px 12px; }
+}
+
 
 
