@@ -54,6 +54,10 @@ html[data-accent="orange"] {
 }
 
 html.dark {
+  --ink: #f1f5f9;
+  --ink-2: #e2e8f0;
+  --ink-3: #cbd5e1;
+  --card: #171f30;
   --bg: #0e131f;
   --paper: #0e131f;
   --surface: #171f30;
@@ -110,11 +114,12 @@ p { margin: 0 0 1em; }
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
-  padding: 8px 12px;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  min-width: 0;
   box-shadow: 0 6px 22px rgba(15, 23, 42, 0.07);
 }
 .ff-brand {
@@ -136,17 +141,23 @@ p { margin: 0 0 1em; }
 .ff-desktop-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 3px;
   margin-left: auto;
-  margin-right: 6px;
+  margin-right: 4px;
+  min-width: 0;
+  flex-wrap: nowrap;
 }
 .ff-desktop-links a {
   color: var(--text);
   font-weight: 600;
-  font-size: .9rem;
-  padding: 7px 13px;
+  font-size: .84rem;
+  padding: 6px 9px;
   border-radius: 10px;
+  white-space: nowrap;
   transition: background .15s, color .15s;
+}
+@media (max-width: 1140px) {
+  .ff-desktop-links { display: none !important; }
 }
 .ff-desktop-links a:hover,
 .ff-desktop-links a.active {
@@ -164,7 +175,8 @@ p { margin: 0 0 1em; }
 .ff-nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 .ff-icon-btn {
   width: 40px;
@@ -2008,7 +2020,7 @@ html, body {
   transition: transform .25s ease, filter .25s ease;
 }
 .ff-brand .shop-logo--compact {
-  height: 46px;
+  height: 40px;
   width: auto;
   display: block;
   filter: drop-shadow(0 3px 10px rgba(14, 165, 233, .38));
@@ -2605,11 +2617,30 @@ html.dark .ff-share-head i { color: #38bdf8; }
   width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid var(--line, #cbd5e1);
-  background: var(--bg, #f8fafc);
-  color: var(--ink, #1e293b);
+  border: 1.5px solid var(--line, #cbd5e1);
+  background: var(--surface-2, #f1f5f9);
+  color: var(--text, #181c25);
   font: inherit;
-  font-size: .92rem;
+  font-size: .94rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.ff-fb-form input[type="text"]::placeholder,
+.ff-fb-form textarea::placeholder {
+  color: var(--muted, #94a3b8);
+  opacity: .9;
+}
+.ff-fb-form input[type="text"]:focus,
+.ff-fb-form textarea:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .22);
+}
+html.dark .ff-fb-form input[type="text"],
+html.dark .ff-fb-form textarea {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #334155;
 }
 .ff-fb-upload-row {
   display: flex;
