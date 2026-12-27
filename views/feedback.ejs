@@ -21,15 +21,15 @@
 <% if (!user) { %>
   <section class="card ff-fb-composer" style="text-align:center">
     <span class="pill approved" style="margin-bottom:8px"><i class="fa-brands fa-google"></i> ĐĂNG NHẬP GOOGLE</span>
-    <h2 style="margin:6px 0 6px;font-size:1.2rem">Đăng nhập bằng Google để tham gia Bảng tin Feedback</h2>
-    <p class="muted" style="margin:0 0 14px;font-size:.9rem">Đăng nhập 1 chạm bằng tài khoản Google. Nếu bạn là <b>Chủ Shop / Staff</b>, khung đăng bài Feedback sẽ tự động mở ngay sau khi đăng nhập.</p>
+    <h2 style="margin:6px 0 6px;font-size:1.2rem">Đăng nhập bằng Google để gửi Feedback</h2>
+    <p class="muted" style="margin:0 0 14px;font-size:.9rem">Đăng nhập 1 chạm bằng tài khoản Google để chia sẻ đánh giá và ảnh giao dịch thành công của bạn tại shop.</p>
     <%- include('partials/google-btn', { gText: 'signin_with', redirectTo: '/feedback' }) %>
   </section>
-<% } else if (user && (user.role === 'admin' || user.role === 'staff')) { %>
+<% } else { %>
   <section class="card ff-fb-composer">
     <div class="ff-fb-composer-head">
       <span class="pill approved"><i class="fa-solid fa-pen-to-square"></i> ĐĂNG FEEDBACK MỚI</span>
-      <span class="muted" style="font-size:.84rem">Đăng bởi: <b><%= user.role === 'admin' ? '👑 ' : '🛡️ ' %><%= user.display_name || user.username %></b></span>
+      <span class="muted" style="font-size:.84rem">Đăng bởi: <b><%= user.role === 'admin' ? '👑 ' : (user.role === 'staff' ? '🛡️ ' : '👤 ') %><%= user.display_name || user.username %></b></span>
     </div>
     <form method="post" action="/feedback" enctype="multipart/form-data" class="ff-fb-form" id="fb-post-form">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -229,22 +229,22 @@
 <% } else { %>
   <div class="ff-fb-grid">
     <% items.forEach(function (fb) { %>
-      <% const canDel = user && (user.role === 'admin' || (user.role === 'staff' && fb.created_by === user.id)); %>
+      <% const canDel = user && (user.role === 'admin' || fb.created_by === user.id); %>
       <% const fbShareUrl = siteUrl + '/feedback#fb-' + fb.id; %>
       <% const fbShareTitle = 'Feedback #' + fb.id + ' · ' + shop.name; %>
       <article class="card ff-fb-card" id="fb-<%= fb.id %>">
         <header class="ff-fb-card-head">
           <div class="ff-fb-author">
-            <% if (fb.author_avatar) { %>
+            <% if (fb.author_avatar && fb.author_role !== 'user') { %>
               <img class="ff-fb-avatar" src="<%= fb.author_avatar %>" alt="" referrerpolicy="no-referrer">
             <% } else { %>
-              <span class="ff-fb-avatar-ico"><%= fb.author_role === 'admin' ? '👑' : '🛡️' %></span>
+              <span class="ff-fb-avatar-ico"><%= fb.author_role === 'admin' ? '👑' : (fb.author_role === 'staff' ? '🛡️' : '🔒') %></span>
             <% } %>
             <div>
               <div class="ff-fb-author-name">
-                <b><%= fb.author_name %></b>
-                <span class="pill <%= fb.author_role === 'admin' ? 'approved' : 'pending' %>" style="font-size:.68rem;padding:2px 7px">
-                  <%= fb.author_role === 'admin' ? 'Chủ Shop' : 'Staff' %>
+                <b><%= fb.author_role === 'user' ? 'Khách hàng ẩn danh' : fb.author_name %></b>
+                <span class="pill <%= fb.author_role === 'admin' ? 'approved' : (fb.author_role === 'staff' ? 'pending' : '') %>" style="font-size:.68rem;padding:2px 7px">
+                  <%= fb.author_role === 'admin' ? 'Chủ Shop' : (fb.author_role === 'staff' ? 'Staff' : 'Khách hàng') %>
                 </span>
               </div>
               <div class="ff-fb-time"><%= fb.created_at.slice(0, 16).replace('T', ' ') %></div>

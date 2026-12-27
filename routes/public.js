@@ -185,8 +185,20 @@ router.get('/feedback', (req, res) => {
   });
 });
 
+const feedbackLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (req, res) => {
+    flash(req, 'error', 'Bạn vừa đăng quá nhiều Feedback, vui lòng đợi ít phút rồi thử lại.');
+    res.redirect('/feedback');
+  },
+});
+
 router.post(
   '/feedback',
+  feedbackLimiter,
   (req, res, next) => {
     fbUpload.single('image')(req, res, (err) => {
       if (!err) return next();
@@ -196,8 +208,8 @@ router.post(
   },
   csrfCheck,
   async (req, res) => {
-    if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
-      flash(req, 'error', 'Chỉ Chủ Shop hoặc Staff mới được phép đăng bài lên Bảng tin Feedback.');
+    if (!req.user) {
+      flash(req, 'error', 'Vui lòng đăng nhập bằng Google để gửi Feedback.');
       return res.redirect('/feedback');
     }
     const customerName = sanitizeFeedbackText((req.body.customer_name || '').trim().slice(0, 80)) || 'Khách hàng ẩn danh';
@@ -231,14 +243,14 @@ router.post(
 );
 
 router.post('/feedback/:id/delete', (req, res) => {
-  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
-    flash(req, 'error', 'Bạn không có quyền xoá bài feedback.');
+  if (!req.user) {
+    flash(req, 'error', 'Vui lòng đăng nhập để thực hiện thao tác này.');
     return res.redirect('/feedback');
   }
   const fb = db.prepare('SELECT * FROM feedbacks WHERE id = ?').get(req.params.id);
   if (!fb) return res.redirect('/feedback');
   if (req.user.role !== 'admin' && fb.created_by !== req.user.id) {
-    flash(req, 'error', 'Staff chỉ được xoá bài feedback do chính mình đăng.');
+    flash(req, 'error', 'Bạn chỉ được xoá bài feedback do chính mình đăng.');
     return res.redirect('/feedback');
   }
   db.prepare('DELETE FROM feedbacks WHERE id = ?').run(fb.id);
