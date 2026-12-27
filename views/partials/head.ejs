@@ -11,17 +11,17 @@
   <link rel="canonical" href="<%= siteUrl %><%= path === '/' ? '/' : path %>">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="<%= shop.name %>">
-  <meta property="og:title" content="<%= path === '/' ? (shop.name + ' · Shop Acc Free Fire Uy Tín') : (title + ' · ' + shop.name) %>">
-  <meta property="og:description" content="<%= shop.tagline %> · Liên hệ Zalo <%= shop.zalo %>">
+  <meta property="og:title" content="<%= typeof ogTitle !== 'undefined' && ogTitle ? ogTitle : (path === '/' ? (shop.name + ' · Shop Acc Free Fire Uy Tín') : (title + ' · ' + shop.name)) %>">
+  <meta property="og:description" content="<%= typeof ogDesc !== 'undefined' && ogDesc ? ogDesc : (shop.tagline + ' · Liên hệ Zalo ' + shop.zalo) %>">
   <meta property="og:url" content="<%= siteUrl %><%= path === '/' ? '/' : path %>">
-  <meta property="og:image" content="<%= siteUrl %><%= shop.banner && shop.banner.startsWith('/') ? shop.banner : '/static/images/hero-banner-nduc244.jpg?v=4' %>">
+  <meta property="og:image" content="<%= typeof ogImage !== 'undefined' && ogImage ? ogImage : (siteUrl + (shop.banner && shop.banner.startsWith('/') ? shop.banner : '/static/images/hero-banner-nduc244.jpg?v=4')) %>">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"<%= shop.name %>","alternateName":["Shop Nduc244","Shop Acc Nduc244","Nduc244"],"url":"<%= siteUrl %>/"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="/static/style.css?v=20261216e">
+  <link rel="stylesheet" href="/static/style.css?v=20261227">
   <script>
     (function () {
       try {

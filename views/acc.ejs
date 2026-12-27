@@ -104,6 +104,49 @@
       </div>
     <% } %>
 
+    <% const shareUrl = siteUrl + '/acc/' + acc.id; %>
+    <% const shareTitle = acc.title + ' · Giá ' + fmt(acc.price) + ' · ' + shop.name; %>
+    <% const shareText = 'Xem acc Free Fire ' + acc.title + ' (' + (acc.category || 'Acc FF') + ') giá ' + fmt(acc.price) + ' tại ' + shop.name + ':'; %>
+    <div class="ff-share-box">
+      <div class="ff-share-head">
+        <i class="fa-solid fa-share-nodes"></i>
+        <span>Chia sẻ acc này cho bạn bè</span>
+      </div>
+      <div class="ff-share-actions">
+        <button
+          type="button"
+          class="ff-sbtn ff-sbtn-native"
+          data-share-trigger
+          data-share-native="1"
+          data-share-url="<%= shareUrl %>"
+          data-share-title="<%= shareTitle %>"
+          data-share-text="<%= shareText %>"
+        ><i class="fa-solid fa-paper-plane"></i> Chia sẻ</button>
+        <a
+          class="ff-sbtn ff-sbtn-fb"
+          href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(shareUrl) %>"
+          target="_blank"
+          rel="noopener"
+        ><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+        <button
+          type="button"
+          class="ff-sbtn ff-sbtn-zalo"
+          data-share-zalo="<%= shareUrl %>"
+          data-share-title="<%= shareTitle %>"
+          data-share-text="<%= shareText %>"
+        ><i class="fa-solid fa-comments"></i> Zalo</button>
+        <button
+          type="button"
+          class="ff-sbtn ff-sbtn-copy"
+          data-copy-link="<%= shareUrl %>"
+        ><i class="fa-solid fa-link"></i> Copy link</button>
+      </div>
+      <div class="ff-share-link-bar">
+        <input type="text" readonly value="<%= shareUrl %>" aria-label="Đường dẫn bài đăng acc" onclick="this.select()">
+        <button type="button" data-copy-link="<%= shareUrl %>"><i class="fa-regular fa-copy"></i></button>
+      </div>
+    </div>
+
     <div class="assure">
       <span>✅ Giao tài khoản & mật khẩu tự động ngay sau khi thanh toán.</span>
       <span>🔒 Nạp tiền trên web do Chủ Shop (Zalo: <b><%= shop.zalo %></b>) xử lý trực tiếp.</span>

@@ -271,4 +271,137 @@
       if (e.key === 'Escape' && !modal.hidden) closeModal();
     });
   }
+
+  /* 6. Chia se bai dang acc (Native Share + Modal Facebook/Zalo/Copy link + Toast) */
+  var toastEl = document.getElementById('ff-toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    requestAnimationFrame(function () { toastEl.classList.add('is-show'); });
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('is-show');
+      setTimeout(function () { toastEl.hidden = true; }, 220);
+    }, 2400);
+  }
+
+  function copyText(text, okMsg) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { showToast(okMsg || '✓ Đã sao chép link bài đăng!'); },
+        function () { fallbackCopy(text, okMsg); }
+      );
+    } else {
+      fallbackCopy(text, okMsg);
+    }
+  }
+
+  function fallbackCopy(text, okMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    showToast(okMsg || '✓ Đã sao chép link bài đăng!');
+  }
+
+  function triggerZaloShare(url, title, text) {
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      return;
+    }
+    copyText(url, '✓ Đã sao chép link! Dán vào Zalo để gửi cho bạn bè nhé.');
+    window.open('https://chat.zalo.me/', '_blank', 'noopener');
+  }
+
+  var shareModal = document.getElementById('ff-share-modal');
+  var shareState = { url: '', title: '', text: '' };
+
+  function openShareModal(url, title, text) {
+    if (!shareModal) return copyText(url);
+    shareState = { url: url, title: title, text: text };
+    var tEl = document.getElementById('ff-share-preview-title');
+    var iEl = document.getElementById('ff-modal-url-input');
+    var fbEl = document.getElementById('ff-modal-fb');
+    var natEl = document.getElementById('ff-modal-native');
+    if (tEl) tEl.textContent = title || url;
+    if (iEl) iEl.value = url;
+    if (fbEl) fbEl.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+    if (natEl) natEl.style.display = navigator.share ? 'inline-flex' : 'none';
+    shareModal.hidden = false;
+    requestAnimationFrame(function () { shareModal.classList.add('is-open'); });
+  }
+
+  function closeShareModal() {
+    if (!shareModal) return;
+    shareModal.classList.remove('is-open');
+    setTimeout(function () { shareModal.hidden = true; }, 220);
+  }
+
+  if (shareModal) {
+    shareModal.querySelectorAll('[data-close-share]').forEach(function (b) {
+      b.addEventListener('click', closeShareModal);
+    });
+    shareModal.addEventListener('click', function (e) {
+      if (e.target === shareModal) closeShareModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !shareModal.hidden) closeShareModal();
+    });
+    var mNat = document.getElementById('ff-modal-native');
+    var mZalo = document.getElementById('ff-modal-zalo');
+    var mCopy = document.getElementById('ff-modal-copy');
+    var mCopyIco = document.getElementById('ff-modal-copy-ico');
+    if (mNat) {
+      mNat.addEventListener('click', function () {
+        if (navigator.share) {
+          navigator.share({ title: shareState.title, text: shareState.text, url: shareState.url }).catch(function () {});
+        } else {
+          copyText(shareState.url);
+        }
+      });
+    }
+    if (mZalo) mZalo.addEventListener('click', function () { triggerZaloShare(shareState.url, shareState.title, shareState.text); });
+    if (mCopy) mCopy.addEventListener('click', function () { copyText(shareState.url); });
+    if (mCopyIco) mCopyIco.addEventListener('click', function () { copyText(shareState.url); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var shareBtn = e.target && e.target.closest ? e.target.closest('[data-share-trigger]') : null;
+    if (shareBtn) {
+      e.preventDefault();
+      var u = shareBtn.getAttribute('data-share-url') || window.location.href;
+      var t = shareBtn.getAttribute('data-share-title') || document.title;
+      var txt = shareBtn.getAttribute('data-share-text') || t;
+      if (shareBtn.getAttribute('data-share-native') === '1' && navigator.share) {
+        navigator.share({ title: t, text: txt, url: u }).catch(function () {});
+      } else {
+        openShareModal(u, t, txt);
+      }
+      return;
+    }
+
+    var zaloBtn = e.target && e.target.closest ? e.target.closest('[data-share-zalo]') : null;
+    if (zaloBtn) {
+      e.preventDefault();
+      triggerZaloShare(
+        zaloBtn.getAttribute('data-share-zalo') || window.location.href,
+        zaloBtn.getAttribute('data-share-title') || document.title,
+        zaloBtn.getAttribute('data-share-text') || ''
+      );
+      return;
+    }
+
+    var copyBtn = e.target && e.target.closest ? e.target.closest('[data-copy-link]') : null;
+    if (copyBtn) {
+      e.preventDefault();
+      copyText(copyBtn.getAttribute('data-copy-link') || window.location.href);
+    }
+  });
 })();

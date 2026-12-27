@@ -155,11 +155,22 @@ router.get('/acc/:id', (req, res) => {
     if (!allImages.includes(img)) allImages.push(img);
   }
   const displayImages = allImages.length ? allImages : ['/static/images/acc-showcase.jpg'];
+  const firstImg = res.locals.imgUrl(displayImages[0]);
+  const ogImage = firstImg.startsWith('http') ? firstImg : `${res.locals.siteUrl}${firstImg}`;
+  const ogTitle = `${acc.title} · Giá ${res.locals.fmt(acc.price)} · ${res.locals.shop.name}`;
+  const ogDesc = [
+    acc.category || 'Acc Free Fire',
+    acc.description ? acc.description.replace(/\s+/g, ' ').slice(0, 140) : 'Xem ảnh chi tiết và mua acc tự động 24/7',
+    `Zalo hỗ trợ: ${res.locals.shop.zalo}`,
+  ].join(' · ');
   res.render('acc', {
     title: acc.title,
     acc,
     detailImages,
     images: displayImages,
+    ogTitle,
+    ogDesc,
+    ogImage,
   });
 });
 

@@ -14,7 +14,19 @@
     </div>
     <h3 class="ff-acc-title"><a href="/acc/<%= a.id %>"><%= a.title %></a></h3>
     <div class="ff-acc-price">Giá: <b><%= fmt(a.price) %></b></div>
-    <a class="ff-red-btn" href="/acc/<%= a.id %>">XEM CHI TIẾT <span class="arr">→</span></a>
+    <div class="ff-card-cta-row">
+      <a class="ff-red-btn" href="/acc/<%= a.id %>">XEM CHI TIẾT <span class="arr">→</span></a>
+      <button
+        type="button"
+        class="ff-card-share-btn"
+        data-share-trigger
+        data-share-url="<%= siteUrl %>/acc/<%= a.id %>"
+        data-share-title="<%= a.title %> · Giá <%= fmt(a.price) %> · <%= shop.name %>"
+        data-share-text="Xem acc Free Fire <%= a.title %> (<%= a.category || 'Acc FF' %>) giá <%= fmt(a.price) %> tại <%= shop.name %>:"
+        title="Chia sẻ acc này cho bạn bè"
+        aria-label="Chia sẻ acc <%= a.title %>"
+      ><i class="fa-solid fa-share-nodes"></i></button>
+    </div>
     <% if (canEditCard) { %>
       <div style="display:flex;gap:6px;width:100%;margin-top:8px;flex-wrap:wrap">
         <form method="post" action="<%= cardBase %>/accounts/<%= a.id %>/status" onsubmit="return confirm('Đánh dấu <%= a.title %> là ĐÃ BÁN?')" style="width:100%;margin:0">

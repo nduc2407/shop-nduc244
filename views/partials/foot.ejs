@@ -179,6 +179,31 @@
 </div>
 <% } %>
 
-<script src="/static/effects.js?v=20261216d" defer></script>
+<div class="ff-welcome-backdrop" id="ff-share-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ff-share-modal-title">
+  <div class="ff-welcome-modal ff-share-modal-card">
+    <div class="ff-welcome-head" style="background:linear-gradient(135deg,#0284c7,#06b6d4)">
+      <span class="ff-welcome-bell"><i class="fa-solid fa-share-nodes"></i></span>
+      <h3 id="ff-share-modal-title">Chia sẻ bài đăng acc</h3>
+      <button type="button" class="ff-welcome-x" data-close-share aria-label="Đóng">&times;</button>
+    </div>
+    <div class="ff-welcome-body" style="text-align:left">
+      <div class="ff-share-preview-title" id="ff-share-preview-title"></div>
+      <div class="ff-share-actions" style="margin-top:12px">
+        <button type="button" class="ff-sbtn ff-sbtn-native" id="ff-modal-native"><i class="fa-solid fa-paper-plane"></i> Chia sẻ nhanh</button>
+        <a class="ff-sbtn ff-sbtn-fb" id="ff-modal-fb" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i> Facebook</a>
+        <button type="button" class="ff-sbtn ff-sbtn-zalo" id="ff-modal-zalo"><i class="fa-solid fa-comments"></i> Zalo</button>
+        <button type="button" class="ff-sbtn ff-sbtn-copy" id="ff-modal-copy"><i class="fa-solid fa-link"></i> Copy link</button>
+      </div>
+      <div class="ff-share-link-bar" style="margin-top:12px">
+        <input type="text" readonly id="ff-modal-url-input" aria-label="Link chia sẻ" onclick="this.select()">
+        <button type="button" id="ff-modal-copy-ico" aria-label="Sao chép link"><i class="fa-regular fa-copy"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ff-toast" class="ff-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/static/effects.js?v=20261227" defer></script>
 </body>
 </html>
