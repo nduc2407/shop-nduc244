@@ -910,4 +910,63 @@ router.get('/orders', requireOwner, (req, res) => {
   res.render('admin/orders', { title: 'Đơn hàng toàn shop', orders });
 });
 
+/* ---------- Quan ly & Tra loi Feedback (Chu Shop) ---------- */
+router.get('/feedback', requireOwner, (req, res) => {
+  const filter = ['all', 'unreplied', 'replied'].includes(req.query.filter) ? req.query.filter : 'all';
+  const where =
+    filter === 'unreplied'
+      ? "WHERE COALESCE(TRIM(f.admin_reply), '') = ''"
+      : filter === 'replied'
+        ? "WHERE COALESCE(TRIM(f.admin_reply), '') != ''"
+        : '';
+
+  const items = db
+    .prepare(
+      `SELECT f.*,
+              COALESCE(NULLIF(u.display_name,''), u.username, 'Ẩn danh') AS author_name,
+              u.role AS author_role,
+              u.email AS author_email
+       FROM feedbacks f
+       LEFT JOIN users u ON u.id = f.created_by
+       ${where}
+       ORDER BY f.id DESC LIMIT 200`
+    )
+    .all();
+
+  const counts = {
+    all: db.prepare('SELECT COUNT(*) c FROM feedbacks').get().c,
+    unreplied: db.prepare("SELECT COUNT(*) c FROM feedbacks WHERE COALESCE(TRIM(admin_reply), '') = ''").get().c,
+    replied: db.prepare("SELECT COUNT(*) c FROM feedbacks WHERE COALESCE(TRIM(admin_reply), '') != ''").get().c,
+  };
+
+  res.render('admin/feedback', { title: 'Quản lý & Trả lời Feedback', items, filter, counts });
+});
+
+router.post('/feedback/:id/reply', requireOwner, (req, res) => {
+  const fb = db.prepare('SELECT * FROM feedbacks WHERE id = ?').get(req.params.id);
+  if (!fb) {
+    flash(req, 'error', 'Không tìm thấy bài Feedback này.');
+    return res.redirect('/admin/feedback');
+  }
+  const reply = (req.body.admin_reply || '').trim().slice(0, 1500);
+  if (reply) {
+    db.prepare("UPDATE feedbacks SET admin_reply = ?, replied_at = datetime('now') WHERE id = ?").run(reply, fb.id);
+    flash(req, 'ok', `Đã lưu phản hồi của Chủ Shop cho Feedback #${fb.id}.`);
+  } else {
+    db.prepare("UPDATE feedbacks SET admin_reply = '', replied_at = NULL WHERE id = ?").run(fb.id);
+    flash(req, 'ok', `Đã xoá phản hồi của Feedback #${fb.id}.`);
+  }
+  const back = req.get('referer') || '/admin/feedback';
+  res.redirect(back.includes('/admin/feedback') ? back : '/admin/feedback');
+});
+
+router.post('/feedback/:id/delete', requireOwner, (req, res) => {
+  const fb = db.prepare('SELECT * FROM feedbacks WHERE id = ?').get(req.params.id);
+  if (!fb) return res.redirect('/admin/feedback');
+  db.prepare('DELETE FROM feedbacks WHERE id = ?').run(fb.id);
+  if (fb.image) cloud.removeImage(fb.image);
+  flash(req, 'ok', `Đã xoá Feedback #${fb.id}.`);
+  res.redirect('/admin/feedback');
+});
+
 module.exports = router;

@@ -22,6 +22,7 @@
     </a>
     <nav class="nav">
       <a href="/" target="_blank" rel="noopener">Xem shop ↗</a>
+      <a href="/feedback" target="_blank" rel="noopener">Feedback ↗</a>
       <a href="/gdv" target="_blank" rel="noopener">Tab GDV ↗</a>
       <span class="muted" style="color:#cbd5e1"><%= user.display_name || user.username %></span>
       <form class="inline" method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike">Đăng xuất</button></form>
@@ -40,6 +41,7 @@
           ['/admin/deposits', '💰 Duyệt nạp tiền'],
           ['/admin/users', '👥 Thành viên & Số dư'],
           ['/admin/orders', '📦 Đơn hàng toàn shop'],
+          ['/admin/feedback', '💬 Quản lý Feedback'],
           ['/admin/settings', '⚙️ Giao diện & Thông báo'],
           ['/admin/password', '🔑 Đổi mật khẩu'],
         ]

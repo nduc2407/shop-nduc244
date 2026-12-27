@@ -1,0 +1,83 @@
+<%- include('../partials/admin-head', { title }) %>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+  <div>
+    <h1 style="margin:0">💬 Quản lý & Trả lời Feedback</h1>
+    <p class="muted" style="margin:4px 0 0">Xem toàn bộ Feedback khách hàng & Staff đăng lên, gửi phản hồi chính thức của Chủ Shop hoặc xoá bài vi phạm.</p>
+  </div>
+  <a class="btn small ghost" href="/feedback" target="_blank" rel="noopener">Mở trang Feedback công khai ↗</a>
+</div>
+
+<div class="cats" style="margin-bottom:16px">
+  <a class="<%= filter === 'all' ? 'on' : '' %>" href="/admin/feedback?filter=all">Tất cả (<%= counts.all %>)</a>
+  <a class="<%= filter === 'unreplied' ? 'on' : '' %>" href="/admin/feedback?filter=unreplied">Chưa trả lời (<%= counts.unreplied %>)</a>
+  <a class="<%= filter === 'replied' ? 'on' : '' %>" href="/admin/feedback?filter=replied">Đã trả lời (<%= counts.replied %>)</a>
+</div>
+
+<% if (!items.length) { %>
+  <div class="card empty">
+    <b>Chưa có bài Feedback nào trong mục này</b>
+    <span class="muted">Khi khách hàng hoặc Staff đăng Feedback tại /feedback, bài sẽ hiện tại đây để bạn quản lý & trả lời.</span>
+  </div>
+<% } else { %>
+  <div style="display:grid;gap:14px">
+    <% items.forEach(function (fb) { %>
+      <article class="card" id="fb-<%= fb.id %>" style="border-left:4px solid <%= fb.admin_reply ? '#10b981' : '#f59e0b' %>">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <b>#<%= fb.id %> · <%= fb.author_name %></b>
+            <span class="pill <%= fb.author_role === 'admin' ? 'approved' : (fb.author_role === 'staff' ? 'pending' : '') %>" style="margin-left:6px">
+              <%= fb.author_role === 'admin' ? 'Chủ Shop' : (fb.author_role === 'staff' ? 'Staff' : 'Khách hàng') %>
+            </span>
+            <% if (fb.author_email) { %><span class="muted" style="font-size:.82rem;margin-left:6px">(<%= fb.author_email %>)</span><% } %>
+            <div class="muted" style="font-size:.82rem;margin-top:3px">
+              Đăng lúc: <b><%= fmtTime(fb.created_at) %></b>
+              <% if (fb.customer_name) { %> · Nhãn: <b><%= fb.customer_name %></b><% } %>
+              · Đánh giá: <b style="color:#d97706"><%= '★'.repeat(fb.rating) %> (<%= fb.rating %>/5)</b>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="pill <%= fb.admin_reply ? 'approved' : 'pending' %>">
+              <%= fb.admin_reply ? '✓ Đã trả lời' : 'Chưa trả lời' %>
+            </span>
+            <form method="post" action="/admin/feedback/<%= fb.id %>/delete" onsubmit="return confirm('Xoá vĩnh viễn Feedback #<%= fb.id %> này?')" style="margin:0">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <button class="btn small danger"><i class="fa-solid fa-trash"></i> Xoá bài</button>
+            </form>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:<%= fb.image ? '180px 1fr' : '1fr' %>;gap:14px;align-items:start">
+          <% if (fb.image) { %>
+            <a href="<%= imgUrl(fb.image) %>" target="_blank" rel="noopener" title="Bấm xem ảnh gốc">
+              <img src="<%= imgUrl(fb.image) %>" alt="Feedback #<%= fb.id %>" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block">
+            </a>
+          <% } %>
+
+          <div>
+            <% if (fb.caption) { %>
+              <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);white-space:pre-line;font-size:.93rem;margin-bottom:12px"><%= fb.caption %></div>
+            <% } else { %>
+              <div class="muted" style="font-size:.88rem;margin-bottom:12px">(Bài chỉ có hình ảnh, không có chữ)</div>
+            <% } %>
+
+            <form method="post" action="/admin/feedback/<%= fb.id %>/reply" style="display:grid;gap:8px">
+              <input type="hidden" name="_csrf" value="<%= csrf %>">
+              <label style="display:grid;gap:5px;font-size:.86rem;font-weight:700">
+                <span>👑 Phản hồi của Chủ Shop <% if (fb.replied_at) { %><span class="muted" style="font-weight:500">(Cập nhật: <%= fmtTime(fb.replied_at) %>)</span><% } %></span>
+                <textarea name="admin_reply" rows="2" maxlength="1500" placeholder="Nhập lời cảm ơn hoặc phản hồi cho khách hàng (để trống rồi bấm Lưu nếu muốn gỡ phản hồi)..."><%= fb.admin_reply || '' %></textarea>
+              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn small"><i class="fa-solid fa-reply"></i> <%= fb.admin_reply ? 'Cập nhật trả lời' : 'Gửi trả lời' %></button>
+                <a class="btn small ghost" href="/feedback#fb-<%= fb.id %>" target="_blank" rel="noopener">Xem trên bảng tin ↗</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/admin-foot') %>

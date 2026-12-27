@@ -2798,6 +2798,37 @@ html.dark .ff-fb-customer { color: #34d399; }
   transition: transform .3s ease;
 }
 .ff-fb-img-wrap:hover img { transform: scale(1.015); }
+.ff-fb-reply {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(14, 165, 233, .1);
+  border-left: 4px solid #0284c7;
+  border-top: 1px solid rgba(14, 165, 233, .22);
+  border-right: 1px solid rgba(14, 165, 233, .22);
+  border-bottom: 1px solid rgba(14, 165, 233, .22);
+}
+html.dark .ff-fb-reply {
+  background: rgba(14, 165, 233, .16);
+  border-left-color: #38bdf8;
+}
+.ff-fb-reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .82rem;
+  font-weight: 800;
+  color: #0284c7;
+  margin-bottom: 4px;
+}
+html.dark .ff-fb-reply-head { color: #7dd3fc; }
+.ff-fb-reply-head small { font-weight: 500; color: var(--muted, #64748b); }
+.ff-fb-reply-body {
+  font-size: .9rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  color: var(--text, #181c25);
+}
 .ff-fb-card-foot {
   margin-top: auto;
   padding-top: 10px;

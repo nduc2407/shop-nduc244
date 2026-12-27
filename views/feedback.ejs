@@ -272,15 +272,30 @@
           </a>
         <% } %>
 
+        <% if (fb.admin_reply) { %>
+          <div class="ff-fb-reply">
+            <div class="ff-fb-reply-head">
+              <span>👑 Phản hồi từ Chủ Shop</span>
+              <% if (fb.replied_at) { %><small><%= fmtTime(fb.replied_at) %></small><% } %>
+            </div>
+            <div class="ff-fb-reply-body"><%= fb.admin_reply %></div>
+          </div>
+        <% } %>
+
         <footer class="ff-fb-card-foot">
-          <button
-            type="button"
-            class="ff-fb-act-btn"
-            data-share-trigger
-            data-share-url="<%= fbShareUrl %>"
-            data-share-title="<%= fbShareTitle %>"
-            data-share-text="Xem Feedback giao dịch uy tín tại <%= shop.name %>:"
-          ><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button
+              type="button"
+              class="ff-fb-act-btn"
+              data-share-trigger
+              data-share-url="<%= fbShareUrl %>"
+              data-share-title="<%= fbShareTitle %>"
+              data-share-text="Xem Feedback giao dịch uy tín tại <%= shop.name %>:"
+            ><i class="fa-solid fa-share-nodes"></i> Chia sẻ</button>
+            <% if (user && user.role === 'admin') { %>
+              <a class="ff-fb-act-btn" href="/admin/feedback#fb-<%= fb.id %>"><i class="fa-solid fa-reply"></i> <%= fb.admin_reply ? 'Sửa trả lời' : 'Trả lời' %></a>
+            <% } %>
+          </div>
 
           <% if (canDel) { %>
             <form method="post" action="/feedback/<%= fb.id %>/delete" onsubmit="return confirm('Xoá bài Feedback #<%= fb.id %> này?')" style="margin:0">
