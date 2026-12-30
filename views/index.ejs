@@ -168,10 +168,8 @@
         <% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>"><% } %>
         <% if (seller) { %><input type="hidden" name="seller" value="<%= seller %>"><% } %>
         <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
-        <select name="sort" onchange="this.form.submit()" aria-label="Sắp xếp theo giá">
+        <select name="sort" onchange="this.form.submit()" aria-label="Sắp xếp">
           <option value="new" <%= sort === 'new' ? 'selected' : '' %>>Mới đăng nhất</option>
-          <option value="cheap" <%= sort === 'cheap' ? 'selected' : '' %>>Giá thấp → cao</option>
-          <option value="pricey" <%= sort === 'pricey' ? 'selected' : '' %>>Giá cao → thấp</option>
         </select>
       </form>
     </div>

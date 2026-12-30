@@ -65,7 +65,7 @@
         <b><%= acc.seller_role === 'admin' ? '👑 ' : '🛡️ ' %><%= acc.seller_name %></b>
       </a>
     </div>
-    <div class="big"><%= fmt(acc.price) %></div>
+    <div class="big" style="font-size:1.3rem">Liên hệ Zalo: <%= acc.seller_phone || shop.zalo %></div>
 
     <% if (acc.status === 'sold') { %>
       <span class="sold-badge">ĐÃ CHO THUÊ</span>
@@ -97,8 +97,8 @@
     <% } %>
 
     <% const shareUrl = siteUrl + '/acc/' + acc.id; %>
-    <% const shareTitle = acc.title + ' · Giá ' + fmt(acc.price) + ' · ' + shop.name; %>
-    <% const shareText = 'Xem acc Free Fire ' + acc.title + ' (' + (acc.category || 'Acc FF') + ') giá ' + fmt(acc.price) + ' tại ' + shop.name + ':'; %>
+    <% const shareTitle = acc.title + ' · ' + (acc.category || 'Acc Free Fire') + ' · ' + shop.name; %>
+    <% const shareText = 'Xem acc Free Fire ' + acc.title + ' (' + (acc.category || 'Acc FF') + ') cho thuê / mượn tại ' + shop.name + ':'; %>
     <div class="ff-share-box">
       <div class="ff-share-head">
         <i class="fa-solid fa-share-nodes"></i>
