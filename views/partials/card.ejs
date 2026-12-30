@@ -29,9 +29,9 @@
     </div>
     <% if (canEditCard) { %>
       <div style="display:flex;gap:6px;width:100%;margin-top:8px;flex-wrap:wrap">
-        <form method="post" action="<%= cardBase %>/accounts/<%= a.id %>/status" onsubmit="return confirm('Đánh dấu <%= a.title %> là ĐÃ BÁN?')" style="width:100%;margin:0">
+        <form method="post" action="<%= cardBase %>/accounts/<%= a.id %>/status" onsubmit="return confirm('Đánh dấu <%= a.title %> là ĐÃ CHO THUÊ?')" style="width:100%;margin:0">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
-          <button class="btn small ok" style="width:100%"><i class="fa-solid fa-check"></i> Đã bán</button>
+          <button class="btn small ok" style="width:100%"><i class="fa-solid fa-check"></i> Đã cho thuê</button>
         </form>
         <a class="btn small ghost" style="flex:1;text-align:center" href="<%= cardBase %>/accounts/<%= a.id %>/edit"><i class="fa-solid fa-pen"></i> Sửa</a>
         <form method="post" action="<%= cardBase %>/accounts/<%= a.id %>/delete" onsubmit="return confirm('Xoá acc <%= a.title %>?')" style="flex:1;margin:0">

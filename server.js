@@ -21,15 +21,15 @@ const OWNER_PHONE = '0855754647';
 
 const DEFAULT_NOTICE = [
   'Cảm Ơn Anh Em Đã Tin Tưởng Và Ghé Shop Mình Nha',
-  `Mua Bán Acc Liên Hệ Zalo : ${OWNER_PHONE}`,
-  'Mua Acc Đăng Tik Tok Nhận 50k',
-  'Thu Mua Bán Giao Lưu Acc Giá Hợp Lý',
+  `Cho Thuê & Mượn Acc Liên Hệ Zalo : ${OWNER_PHONE}`,
+  'Thuê / Mượn Acc Đăng Tik Tok Nhận 50k',
+  'Cho Thuê & Mượn Giao Lưu Acc Giá Hợp Lý',
 ].join('\n');
 
 // Thong tin mac dinh cua shop - co the doi qua bien moi truong hoac trong trang /admin/settings
 const SHOP_DEFAULTS = {
   name: process.env.SHOP_NAME || 'Shop Acc Nduc244',
-  tagline: process.env.SHOP_TAGLINE || 'Shop Nick Free Fire Uy Tín - Chất Lượng - Tự Động 24/7',
+  tagline: process.env.SHOP_TAGLINE || 'Shop Cho Thuê & Mượn Acc Free Fire Uy Tín - Chất Lượng 24/7',
   contact: process.env.SHOP_CONTACT || `Zalo hỗ trợ: ${OWNER_PHONE}`,
   zalo: process.env.SHOP_ZALO || OWNER_PHONE,
   facebook: process.env.SHOP_FB || 'https://facebook.com',
@@ -266,7 +266,7 @@ app.use((err, req, res, next) => {
         'Chủ Shop Admin',
         OWNER_PHONE,
         'Chủ Shop · Quản Trị Tối Cao',
-        'Duyệt nạp tiền, thu mua & bảo lãnh mọi giao dịch tại shop'
+        'Quản lý cho thuê, mượn & bảo lãnh mọi giao dịch tại shop'
       ).lastInsertRowid;
     owner = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
     console.log('\n=== TAI KHOAN CHU SHOP ADMIN DA DUOC TAO ===');
@@ -279,7 +279,10 @@ app.use((err, req, res, next) => {
     const nextName = owner.display_name || 'Chủ Shop Admin';
     const nextPhone = !owner.phone || owner.phone === '0777648722' ? OWNER_PHONE : owner.phone;
     const nextBadge = owner.badge || 'Chủ Shop · Quản Trị Tối Cao';
-    const nextNote = owner.note || 'Chủ shop duy nhất xử lý nạp tiền, cộng số dư & bảo lãnh giao dịch';
+    const nextNote =
+      !owner.note || /nạp tiền|thu mua/i.test(owner.note)
+        ? 'Chủ shop quản lý cho thuê, mượn & bảo lãnh mọi giao dịch uy tín tại shop'
+        : owner.note;
     db.prepare('UPDATE users SET display_name = ?, phone = ?, badge = ?, note = ? WHERE id = ?').run(
       nextName,
       nextPhone,
@@ -298,6 +301,15 @@ app.use((err, req, res, next) => {
   }
   if (s.notice && s.notice.includes('0777648722')) {
     db.setSetting('notice', s.notice.replace(/0777648722/g, OWNER_PHONE));
+  }
+  if (s.notice && /Mua Bán|Thu Mua Bán|Mua Acc/i.test(s.notice)) {
+    db.setSetting(
+      'notice',
+      s.notice
+        .replace(/Thu Mua Bán/gi, 'Cho Thuê & Mượn')
+        .replace(/Mua Bán/gi, 'Cho Thuê & Mượn')
+        .replace(/Mua Acc/gi, 'Thuê / Mượn Acc')
+    );
   }
 
   const catCount = db.prepare('SELECT COUNT(*) c FROM categories').get().c;

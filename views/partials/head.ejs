@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= path === '/' ? (shop.name + ' · Shop Acc Free Fire Uy Tín - Tự Động 24/7') : (title + ' · ' + shop.name) %></title>
-  <meta name="description" content="<%= shop.name %> - <%= shop.tagline %>. Mua bán acc Free Fire uy tín, giá tốt, giao dịch nhanh qua Zalo <%= shop.zalo %>.">
-  <meta name="keywords" content="shop acc nduc244, shop nduc244, nduc244, shop acc free fire, mua acc ff uy tin, shop nick ff, ban acc free fire">
+  <meta name="description" content="<%= shop.name %> - <%= shop.tagline %>. Cho thuê và mượn acc Free Fire uy tín, giá hợp lý, hỗ trợ nhanh qua Zalo <%= shop.zalo %>.">
+  <meta name="keywords" content="shop acc nduc244, shop nduc244, nduc244, cho thue acc free fire, muon acc ff uy tin, thue nick ff">
   <meta name="robots" content="index, follow">
   <% if (shop.googleVerification) { %><meta name="google-site-verification" content="<%= shop.googleVerification %>"><% } %>
   <link rel="canonical" href="<%= siteUrl %><%= path === '/' ? '/' : path %>">
@@ -47,15 +47,13 @@
         <a href="/" class="<%= path === '/' ? 'active' : '' %>">Trang chủ</a>
         <a href="/feedback" class="<%= path.startsWith('/feedback') ? 'active' : '' %>">Feedback</a>
         <a href="/gdv" class="<%= path === '/gdv' ? 'active' : '' %>">Giao dịch viên</a>
-        <a href="/me/deposit" class="<%= path.startsWith('/me/deposit') ? 'active' : '' %>">Nạp tiền</a>
         <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
           <% if (user.role === 'staff') { %>
             <a href="/staff/accounts" class="ff-login-chip" style="background:#0284c7"><i class="fa-solid fa-user-shield"></i> Staff · Đăng acc</a>
           <% } %>
-          <a href="/me/orders" class="<%= path.startsWith('/me/orders') ? 'active' : '' %>">Acc đã mua</a>
           <a href="/me" class="ff-user-chip">
             <% if (user.avatar) { %><img src="<%= user.avatar %>" alt="" referrerpolicy="no-referrer"><% } %>
-            <%= user.display_name || user.username %> · <b><%= fmt(user.balance) %></b>
+            <%= user.display_name || user.username %>
           </a>
         <% } else if (user && user.role === 'admin') { %>
           <a href="/admin" class="ff-login-chip" style="background:#d97706"><i class="fa-solid fa-crown"></i> Trang Chủ Shop</a>
@@ -101,10 +99,10 @@
                 <b><%= user.display_name || user.username %></b>
                 <% if (user.role === 'staff') { %><span class="pill approved" style="margin-left:4px">Staff</span><% } %>
               </div>
-              <div class="du-bal">Số dư: <span><%= fmt(user.balance) %></span></div>
+              <div class="du-bal">Tài khoản Google đã xác thực</div>
             </div>
           </div>
-          <a class="btn small" href="/me/deposit">+ Nạp tiền</a>
+          <a class="btn small" href="/me">Hồ sơ</a>
         </div>
       <% } else if (user && user.role === 'admin') { %>
         <div class="drawer-auth">
@@ -125,8 +123,7 @@
           <a href="/staff/categories" style="color:#0284c7"><i class="fa-solid fa-folder-plus fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span>Danh mục của tôi</span></a>
           <a href="/staff/profile" style="color:#0284c7"><i class="fa-solid fa-id-card fa-ico" style="font-size:18px;color:#0284c7;width:20px"></i><span>Hồ sơ GDV của tôi</span></a>
         <% } %>
-        <a href="/me/deposit"><%- include('icon', { name: 'card', size: 28 }) %><span>Nạp tiền vào tài khoản</span></a>
-        <a href="/me/orders"><%- include('icon', { name: 'gift', size: 28 }) %><span>Acc đã mua / Rút thưởng</span></a>
+        <a href="/me/orders"><%- include('icon', { name: 'gift', size: 28 }) %><span>Acc đã thuê / mượn</span></a>
         <% if (user && (user.role === 'user' || user.role === 'staff')) { %>
           <a href="/me"><%- include('icon', { name: 'user', size: 28 }) %><span>Quản lý tài khoản</span></a>
         <% } %>

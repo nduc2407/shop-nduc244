@@ -23,12 +23,6 @@
         <span>CHECK LINK BẢO HIỂM ADMIN CHECKSCAM</span>
         <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:.82em"></i>
       </a>
-      <a class="ff-deposit-cta" href="/me/deposit">
-        <span class="sparkle s1"></span>
-        <span class="sparkle s2"></span>
-        <span class="sparkle s3"></span>
-        <span>👉 NẠP TIỀN NGAY 👈</span>
-      </a>
     </div>
   </section>
 
@@ -98,7 +92,7 @@
       </div>
       <div class="card empty" id="cat-filter-empty" hidden>
         <b>Không tìm thấy nhóm phù hợp</b>
-        <span class="muted">Nhấn Enter để tìm trực tiếp trong toàn bộ danh sách acc đang bán.</span>
+        <span class="muted">Nhấn Enter để tìm trực tiếp trong toàn bộ danh sách acc đang cho thuê / mượn.</span>
       </div>
     <% } %>
   </section>
@@ -129,7 +123,7 @@
           <span class="ff-group-tag"><%= activeSeller.role === 'admin' ? '👑 CHỦ SHOP' : '🛡️ GIAO DỊCH VIÊN' %></span>
           <h1>Acc đăng bởi <%= activeSeller.display_name || activeSeller.username %></h1>
           <p class="muted" style="margin:0">
-            Hiện có <b style="color:var(--accent)"><%= total %></b> tài khoản đang mở bán
+            Hiện có <b style="color:var(--accent)"><%= total %></b> tài khoản đang cho thuê / mượn
             <% if (activeSeller.phone) { %> · Zalo: <b><%= activeSeller.phone %></b><% } %>
           </p>
         </div>

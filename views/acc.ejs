@@ -36,7 +36,7 @@
 
     <div class="card" style="margin-top:18px">
       <h2>Mô tả chi tiết Acc #<%= acc.id %></h2>
-      <div class="desc"><%= acc.description || 'Người bán chưa thêm mô tả chữ cho acc này.' %></div>
+      <div class="desc"><%= acc.description || 'Chủ acc chưa thêm mô tả chữ cho acc này.' %></div>
     </div>
 
     <!-- Hien thi day du ca Anh Demo va toan bo cac Anh Chi Tiet -->
@@ -68,30 +68,22 @@
     <div class="big"><%= fmt(acc.price) %></div>
 
     <% if (acc.status === 'sold') { %>
-      <span class="sold-badge">ĐÃ BÁN</span>
+      <span class="sold-badge">ĐÃ CHO THUÊ</span>
       <p class="hint" style="margin-top:12px"><a href="/">Xem tài khoản Free Fire khác →</a></p>
-    <% } else if (user && (user.role === 'user' || user.role === 'staff')) { %>
-      <p class="muted" style="margin-bottom:12px">Số dư hiện tại: <b style="color:var(--accent)"><%= fmt(user.balance) %></b></p>
-      <% if (user.balance >= acc.price) { %>
-        <form method="post" action="/buy/<%= acc.id %>" onsubmit="return confirm('Xác nhận mua Acc #<%= acc.id %> với giá <%= fmt(acc.price) %>?')">
-          <input type="hidden" name="_csrf" value="<%= csrf %>">
-          <button class="ff-red-btn large">MUA NGAY · NHẬN ACC TỰ ĐỘNG</button>
-        </form>
-      <% } else { %>
-        <a class="ff-red-btn large" href="/me/deposit">👉 NẠP THÊM <%= fmt(acc.price - user.balance) %> ĐỂ MUA</a>
-      <% } %>
-    <% } else if (!user) { %>
-      <a class="ff-red-btn large" href="/login"><i class="fa-brands fa-google"></i> ĐĂNG NHẬP GOOGLE ĐỂ MUA</a>
+    <% } else { %>
+      <a class="ff-red-btn large" href="https://zalo.me/<%= (acc.seller_phone || shop.zalo).replace(/\D/g, '') %>" target="_blank" rel="noopener">
+        <i class="fa-solid fa-comments"></i> LIÊN HỆ ZALO THUÊ / MƯỢN ACC
+      </a>
     <% } %>
 
     <% if (user && (user.role === 'admin' || (user.role === 'staff' && acc.created_by === user.id))) { %>
       <% const baseUrl = user.role === 'admin' ? '/admin' : '/staff'; %>
       <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;gap:8px;flex-wrap:wrap">
-        <form method="post" action="<%= baseUrl %>/accounts/<%= acc.id %>/status" onsubmit="return confirm('<%= acc.status === 'available' ? 'Đánh dấu acc này là ĐÃ BÁN?' : 'Mở bán lại acc này?' %>')">
+        <form method="post" action="<%= baseUrl %>/accounts/<%= acc.id %>/status" onsubmit="return confirm('<%= acc.status === 'available' ? 'Đánh dấu acc này là ĐÃ CHO THUÊ?' : 'Mở lại cho thuê acc này?' %>')">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
           <button class="btn small <%= acc.status === 'available' ? 'ok' : 'ghost' %>">
             <i class="fa-solid <%= acc.status === 'available' ? 'fa-check' : 'fa-rotate-left' %>"></i>
-            <%= acc.status === 'available' ? 'Đánh dấu Đã bán' : 'Mở bán lại' %>
+            <%= acc.status === 'available' ? 'Đánh dấu Đã cho thuê' : 'Mở lại cho thuê' %>
           </button>
         </form>
         <% if (acc.status === 'available') { %>
@@ -148,8 +140,8 @@
     </div>
 
     <div class="assure">
-      <span>✅ Giao tài khoản & mật khẩu tự động ngay sau khi thanh toán.</span>
-      <span>🔒 Nạp tiền trên web do Chủ Shop (Zalo: <b><%= shop.zalo %></b>) xử lý trực tiếp.</span>
+      <span>✅ Giao tài khoản cho thuê / mượn nhanh chóng ngay sau khi xác nhận qua Zalo.</span>
+      <span>🔒 Mọi giao dịch cho thuê / mượn acc đều được Chủ Shop (Zalo: <b><%= shop.zalo %></b>) bảo lãnh uy tín.</span>
       <% if (acc.seller_phone) { %>
         <span>💬 Liên hệ người đăng acc: <b><%= acc.seller_name %> (<%= acc.seller_phone %>)</b></span>
       <% } %>

@@ -27,13 +27,12 @@
           <a href="/#danh-muc"><i class="fa-solid fa-gamepad"></i> Danh mục Acc FF</a>
           <a href="/feedback"><i class="fa-solid fa-comments"></i> Bảng tin Feedback</a>
           <a href="/gdv"><i class="fa-solid fa-user-shield"></i> Danh sách Giao Dịch Viên</a>
-          <a href="/me/deposit"><i class="fa-solid fa-wallet"></i> Nạp tiền vào tài khoản</a>
-          <a href="/me/orders"><i class="fa-solid fa-receipt"></i> Acc đã mua</a>
+          <a href="/me/orders"><i class="fa-solid fa-receipt"></i> Acc đã thuê / mượn</a>
         </div>
 
         <div class="ff-footer-col">
           <h4>Liên hệ hỗ trợ 24/7</h4>
-          <p class="ff-footer-contact-note">Mọi giao dịch, thu mua & bảo lãnh acc chỉ thực hiện qua kênh chính chủ bên dưới:</p>
+          <p class="ff-footer-contact-note">Mọi giao dịch cho thuê, mượn & bảo lãnh acc chỉ thực hiện qua kênh chính chủ bên dưới:</p>
           <div class="ff-footer-social">
             <a class="ff-fbtn ff-fbtn-zalo" href="https://zalo.me/<%= shop.zalo.replace(/\D/g, '') %>" target="_blank" rel="noopener">
               <i class="fa-solid fa-comments"></i> Zalo: <%= shop.zalo %>
@@ -47,7 +46,7 @@
 
       <div class="ff-footer-bottom">
         <span>© <%= new Date().getFullYear() %> <b><%= shop.name %></b> · All rights reserved.</span>
-        <span>Hệ thống bán acc Free Fire tự động & an toàn</span>
+        <span>Hệ thống cho thuê & mượn acc Free Fire uy tín & an toàn</span>
       </div>
     </div>
   </div>
@@ -89,9 +88,9 @@
     <span>Sản phẩm</span>
   </a>
 
-  <a class="bb5-center" href="/me/deposit" title="Nạp tiền">
-    <span class="bb5-plus"><i class="fa-solid fa-plus"></i></span>
-    <span>Nạp tiền</span>
+  <a class="bb5-center" href="/feedback" title="Bảng tin Feedback">
+    <span class="bb5-plus"><i class="fa-solid fa-comments"></i></span>
+    <span>Feedback</span>
   </a>
 
   <a class="bb5-item <%= path.startsWith('/gdv') ? 'active' : '' %>" href="/gdv">
