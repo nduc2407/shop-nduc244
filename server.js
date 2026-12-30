@@ -302,13 +302,16 @@ app.use((err, req, res, next) => {
   if (s.notice && s.notice.includes('0777648722')) {
     db.setSetting('notice', s.notice.replace(/0777648722/g, OWNER_PHONE));
   }
-  if (s.notice && /Mua Bán|Thu Mua Bán|Mua Acc/i.test(s.notice)) {
+  if (s.notice && /Mua\s*(?:Or|hoặc|\/)?\s*Bán|Thu Mua|Mua Acc/i.test(s.notice)) {
     db.setSetting(
       'notice',
       s.notice
-        .replace(/Thu Mua Bán/gi, 'Cho Thuê & Mượn')
-        .replace(/Mua Bán/gi, 'Cho Thuê & Mượn')
-        .replace(/Mua Acc/gi, 'Thuê / Mượn Acc')
+        .replace(/Thu\s+Mua\s+Bán/gi, 'Cho Thuê & Mượn')
+        .replace(/Mua\s+Or\s+Bán/gi, 'Thuê Hoặc Mượn')
+        .replace(/Mua\s+hoặc\s+Bán/gi, 'Thuê Hoặc Mượn')
+        .replace(/Mua\s*\/\s*Bán/gi, 'Thuê / Mượn')
+        .replace(/Mua\s+Bán/gi, 'Cho Thuê & Mượn')
+        .replace(/Mua\s+Acc/gi, 'Thuê / Mượn Acc')
     );
   }
 
